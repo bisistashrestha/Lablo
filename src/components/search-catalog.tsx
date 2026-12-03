@@ -1,0 +1,42 @@
+"use client";
+import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import { programs, subjects } from "@/data/labs";
+
+export function SearchCatalog({ compact = false }: { compact?: boolean }) {
+  const [query, setQuery] = useState("");
+  const [active, setActive] = useState("all");
+  const searchRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    const handleShortcut = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        searchRef.current?.focus();
+      }
+      if (event.key === "Escape") searchRef.current?.blur();
+    };
+    window.addEventListener("keydown", handleShortcut);
+    return () => window.removeEventListener("keydown", handleShortcut);
+  }, []);
+  const filtered = useMemo(() => programs.filter((program) => {
+    const subject = subjects.find((item) => item.slug === program.subject);
+    const matchesSubject = active === "all" || program.subject === active;
+    const haystack = `${program.title} ${program.summary} ${subject?.name} ${subject?.short}`.toLowerCase();
+    return matchesSubject && haystack.includes(query.toLowerCase());
+  }), [active, query]);
+
+  return <div className="catalog-shell">
+    <div className="catalog-tools"><label className="search-box"><span className="search-icon" aria-hidden="true">⌕</span><input ref={searchRef} aria-label="Search programs" placeholder="Try “binary search” or “SQL”" value={query} onChange={(event) => setQuery(event.target.value)} /><kbd>Ctrl K</kbd></label><span className="result-count">{filtered.length} {filtered.length === 1 ? "program" : "programs"}</span></div>
+    <div className="filter-row" aria-label="Filter by subject">{[{ slug: "all", short: "All labs" }, ...subjects].map((subject) => <button key={subject.slug} className={`filter-chip ${active === subject.slug ? "selected" : ""}`} onClick={() => setActive(subject.slug)}>{subject.short}</button>)}</div>
+    <div className={`program-grid ${compact ? "compact-grid" : ""}`}>
+      {filtered.length ? filtered.map((program) => {
+        const subject = subjects.find((item) => item.slug === program.subject)!;
+        return <Link className="program-card" href={`/programs/${program.slug}`} key={program.slug}>
+          <div className="program-card-top"><span className="mini-subject" style={{ color: subject.color, background: subject.tint }}>{subject.short}</span><span className="arrow-circle">↗</span></div>
+          <h3>{program.title}</h3><p>{program.summary}</p><div className="program-card-foot"><span>{program.difficulty}</span><span>{program.time} <i>·</i> {program.language}</span></div>
+        </Link>;
+      }) : <div className="empty-state"><span>⌕</span><h3>No lab match yet.</h3><p>Try a different keyword or switch subjects.</p></div>}
+    </div>
+    {compact && <Link className="text-link" href="/subjects">Explore all programs <span>↗</span></Link>}
+  </div>;
+}
