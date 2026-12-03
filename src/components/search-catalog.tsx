@@ -26,7 +26,7 @@ export function SearchCatalog({ compact = false }: { compact?: boolean }) {
   }), [active, query]);
 
   return <div className="catalog-shell">
-    <div className="catalog-tools"><label className="search-box"><span className="search-icon" aria-hidden="true">⌕</span><input ref={searchRef} aria-label="Search programs" placeholder="Try “binary search” or “SQL”" value={query} onChange={(event) => setQuery(event.target.value)} /><kbd>Ctrl K</kbd></label><span className="result-count">{filtered.length} {filtered.length === 1 ? "program" : "programs"}</span></div>
+    <div className="catalog-tools"><label className="search-box"><span className="search-icon" aria-hidden="true">⌕</span><input ref={searchRef} aria-label="Search programs" placeholder="Try “8-puzzle” or “Tic Tac Toe”" value={query} onChange={(event) => setQuery(event.target.value)} /><kbd>Ctrl K</kbd></label><span className="result-count">{filtered.length} {filtered.length === 1 ? "program" : "programs"}</span></div>
     <div className="filter-row" aria-label="Filter by subject">{[{ slug: "all", short: "All labs" }, ...subjects].map((subject) => <button key={subject.slug} className={`filter-chip ${active === subject.slug ? "selected" : ""}`} onClick={() => setActive(subject.slug)}>{subject.short}</button>)}</div>
     <div className={`program-grid ${compact ? "compact-grid" : ""}`}>
       {filtered.length ? filtered.map((program) => {
