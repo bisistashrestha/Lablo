@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { programs, subjects } from "@/data/labs";
+import { ExperimentMark } from "@/components/experiment-mark";
 
 export function SearchCatalog({ compact = false }: { compact?: boolean }) {
   const [query, setQuery] = useState("");
@@ -29,11 +30,11 @@ export function SearchCatalog({ compact = false }: { compact?: boolean }) {
     <div className="catalog-tools"><label className="search-box"><span className="search-icon" aria-hidden="true">⌕</span><input ref={searchRef} aria-label="Search programs" placeholder="Try “8-puzzle” or “Tic Tac Toe”" value={query} onChange={(event) => setQuery(event.target.value)} /><kbd>Ctrl K</kbd></label><span className="result-count">{filtered.length} {filtered.length === 1 ? "program" : "programs"}</span></div>
     <div className="filter-row" aria-label="Filter by subject">{[{ slug: "all", short: "All labs" }, ...subjects].map((subject) => <button key={subject.slug} className={`filter-chip ${active === subject.slug ? "selected" : ""}`} onClick={() => setActive(subject.slug)}>{subject.short}</button>)}</div>
     <div className={`program-grid ${compact ? "compact-grid" : ""}`}>
-      {filtered.length ? filtered.map((program) => {
+      {filtered.length ? (compact ? filtered.slice(0, 6) : filtered).map((program) => {
         const subject = subjects.find((item) => item.slug === program.subject)!;
         return <Link className="program-card" href={`/programs/${program.slug}`} key={program.slug}>
           <div className="program-card-top"><span className="mini-subject" style={{ color: subject.color, background: subject.tint }}>{subject.short}</span><span className="arrow-circle">↗</span></div>
-          <h3>{program.title}</h3><p>{program.summary}</p><div className="program-card-foot"><span>{program.difficulty}</span><span>{program.time} <i>·</i> {program.language}</span></div>
+          <h3>{program.title}</h3><p>{program.summary}</p><div className="program-card-foot"><ExperimentMark number={program.number} color={subject.color}/></div>
         </Link>;
       }) : <div className="empty-state"><span>⌕</span><h3>No lab match yet.</h3><p>Try a different keyword or switch subjects.</p></div>}
     </div>

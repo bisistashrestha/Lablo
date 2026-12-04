@@ -7,88 +7,91 @@ export const ticTacToeProgram: LabProgram = {
   number: "01",
   difficulty: "Core concept",
   time: "30 min",
-  summary: "Build a two-player game with turn-taking, move validation, and win or draw detection.",
-  problem: "Implement a playable 3 × 3 Tic-Tac-Toe game for two people sharing the keyboard. Players enter a row and column from 1 to 3. Reject invalid or occupied squares, and end the game when a player wins or the board is full.",
-  pseudocode: `TIC-TAC-TOE()
-    create an empty 3 × 3 board
-    player = X
-
-    repeat:
-        read row and column from the current player
-        if the input is invalid or the square is occupied:
-            show an error and ask again
-        else:
-            place the player's mark
-            if the player has three marks in a row, column, or diagonal:
-                display the board and announce the winner
-                stop
-            if the board is full:
-                display the board and announce a draw
-                stop
-            switch to the other player`,
+  summary: "Play Tic Tac Toe with a simple rule-based agent that checks wins, blocks, and preferred cells.",
+  problem: "Use the supplied initial board with Human = X and Agent = O. X moves next. After the human move, the agent checks for an immediate win, blocks an immediate human win, then selects a preferred available cell.",
+  pseudocode: `SIMPLE-TTT-AGENT(board, human, agent)
+    validate board and player marks
+    if board is terminal: report result and stop
+    wins ← all legal moves that make agent win immediately
+    if wins is not empty: choose first move in wins
+    else:
+        threats ← all legal moves that let human win immediately
+        if threats is not empty: choose first move in threats
+        else choose first available cell by priority:
+             center, corners, then edges
+    place agent mark and display updated board
+    report every immediate winning move found`,
   language: "Python",
-  code: `def print_board(board):
-    for row in board:
-        print(" | ".join(row))
-    print("---------")
+  code: `WIN_LINES = ((0,1,2),(3,4,5),(6,7,8),(0,3,6),(1,4,7),
+             (2,5,8),(0,4,8),(2,4,6))
+PRIORITY = (4,0,2,6,8,1,3,5,7)
 
 def has_won(board, mark):
-    lines = board + list(zip(*board))
-    lines += [[board[i][i] for i in range(3)],
-              [board[i][2 - i] for i in range(3)]]
-    return any(all(cell == mark for cell in line) for line in lines)
+    return any(all(board[i] == mark for i in line) for line in WIN_LINES)
 
-def play():
-    board = [["-"] * 3 for _ in range(3)]
-    player = "X"
-    print_board(board)
+def winning_moves(board, mark):
+    result = []
+    for i, cell in enumerate(board):
+        if cell == "-":
+            board[i] = mark
+            if has_won(board, mark): result.append(i)
+            board[i] = "-"
+    return result
 
-    while True:
-        try:
-            row, col = map(int, input(
-                f"Player {player}, enter row and column (1-3): "
-            ).split())
-            if not (1 <= row <= 3 and 1 <= col <= 3):
-                raise ValueError
-        except ValueError:
-            print("Enter two numbers from 1 to 3.")
-            continue
+def choose_move(board, human, agent):
+    wins = winning_moves(board, agent)
+    if wins: return wins[0], wins
+    threats = winning_moves(board, human)
+    if threats: return threats[0], wins
+    return next(i for i in PRIORITY if board[i] == "-"), wins
 
-        if board[row - 1][col - 1] != "-":
-            print("That square is occupied.")
-            continue
+board = ["O","-","X", "X","-","-", "X","O","O"]
+human, agent = "X", "O"
+human_move = 1  # X plays at row 1, column 2
+board[human_move] = human
+move, wins = choose_move(board, human, agent)
+print("Immediate winning moves:", [(i//3+1, i%3+1) for i in wins])
+board[move] = agent
+print("Agent move:", (move//3+1, move%3+1))
+for i in range(0, 9, 3): print(" | ".join(board[i:i+3]))`,
+  input: "Initial state: (O,-,X),(X,-,-),(X,O,O)\nBoard:\nO | - | X\nX | - | -\nX | O | O\nHuman: X\nAgent: O\nNext turn: X",
+  output: "Human X moves at (1,2).\nImmediate winning moves for Agent O: [(2,2)]\nAgent O chooses (2,2) to complete the diagonal.\nO | X | X\nX | O | -\nX | O | O\nResult: Agent O wins.",
+  stateTree: `Initial X turn; value = −1 (O's perspective)
+             (O,-,X),(X,-,-),(X,O,O)
+          /             |              \\
+ X@(1,2) → 0      X@(2,2) → −1      X@(2,3) → +1
+ (O X X /          (O - X /          (O - X /
+  X - - /           X X - /           X - X /
+  X O O)            X O O)            X O O)
+       /     \\
+ O@(2,2)   O@(2,3)
+    0          −1
+ (O X X /   (O X X /
+  X O - /    X - O /
+  X O O)     X O O)
+    |           |
+ X@(2,3)     X@(2,2)
+    0          −1
+ Draw       X wins
 
-        board[row - 1][col - 1] = player
-        print_board(board)
-        if has_won(board, player):
-            print(f"Player {player} wins!")
-            break
-        if all(cell != "-" for line in board for cell in line):
-            print("It's a draw!")
-            break
-        player = "O" if player == "X" else "X"
-
-play()`,
-  input: "Moves: X → (1,1), O → (2,1), X → (1,2), O → (2,2), X → (1,3)",
-  output: "- | - | -\n- | - | -\n- | - | -\n---------\nPlayer X, enter row and column (1-3): 1 1\nX | - | -\n- | - | -\n- | - | -\n---------\nPlayer O, enter row and column (1-3): 2 1\nX | - | -\nO | - | -\n- | - | -\n---------\nPlayer X, enter row and column (1-3): 1 2\nX | X | -\nO | - | -\n- | - | -\n---------\nPlayer O, enter row and column (1-3): 2 2\nX | X | -\nO | O | -\n- | - | -\n---------\nPlayer X, enter row and column (1-3): 1 3\nX | X | X\nO | O | -\n- | - | -\n---------\nPlayer X wins!",
+Leaf values are utilities from Agent O's perspective.`,
   explanation: [
-    "Store each square in a 3 × 3 list. The dash marks an empty square, and the game starts with X.",
-    "Read a row and column, check that both are in range, and reject a square that already contains a mark.",
-    "After each valid move, check the three rows, three columns, and two diagonals for a win. If none wins and no squares remain, the game is a draw; otherwise pass the turn.",
+    "Represent the board as nine cells and store the Human and Agent marks separately.",
+    "For each empty cell, temporarily place a mark and test the eight rows, columns, and diagonals. Restore the cell after each test.",
+    "The agent first takes an immediate win, then blocks an immediate human win, and otherwise follows a fixed center-corner-edge priority.",
   ],
-  complexity: { time: "O(1) per move on a fixed 3 × 3 board", space: "O(1) for the board" },
+  complexity: { time: "O(9!) game-tree search", space: "O(9) recursion depth" },
   mistakes: [
-    "Using 0-based positions when players enter 1-based row and column numbers.",
-    "Allowing a player to overwrite a mark in an occupied square.",
-    "Forgetting to check the two diagonals or to stop after a win.",
+    "Leaving a temporarily tested mark on the board before checking the next cell.",
+    "Checking fewer than all eight possible winning lines.",
+    "Describing this rule-based one-ply agent as a minimax or optimal-search agent.",
   ],
   viva: [
-    { question: "How is the board represented?", answer: "As a 3 × 3 list of lists, with a dash representing an empty square." },
-    { question: "How does the program decide whose turn comes next?", answer: "It switches the current mark from X to O or from O to X after a valid move." },
-    { question: "Which lines are checked for a win?", answer: "All three rows, all three columns, and both diagonals." },
-    { question: "Why are row and column inputs checked before indexing the board?", answer: "The range check prevents invalid positions from causing an index error." },
-    { question: "How does the game detect a draw?", answer: "After checking for a win, it checks whether every square is occupied. If so, the game ends in a draw." },
-    { question: "Why should an occupied square be rejected?", answer: "A move must not overwrite the mark that was placed on an earlier turn." },
-    { question: "What is the time complexity of checking for a win here?", answer: "O(1), because the board has a fixed size and only eight possible winning lines are checked." },
+    { question: "How does this simple agent choose a move?", answer: "It takes an immediate win if available, otherwise blocks an immediate human win, then uses a fixed cell priority." },
+    { question: "Does the agent use minimax or search a game tree?", answer: "No. It tests only immediate one-move wins and threats, then applies a fixed priority rule." },
+    { question: "How many winning lines are checked on a 3×3 board?", answer: "Eight: three rows, three columns, and two diagonals." },
+    { question: "Why restore a cell after testing it?", answer: "So each candidate move is tested against the same original board state." },
+    { question: "What is a one-ply decision?", answer: "Evaluating candidate moves one move ahead without recursively exploring later turns." },
+    { question: "What happens if no win or threat is found?", answer: "The agent chooses the first available cell in its priority order: center, corners, then edges." },
   ],
 };

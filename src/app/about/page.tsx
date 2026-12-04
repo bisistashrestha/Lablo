@@ -8,12 +8,12 @@ export default function AboutPage() {
       <div className="breadcrumb"><Link href="/">Home</Link><span>/</span>About</div>
       <div className="section-kicker">A SMALL PROJECT WITH A PRACTICAL PURPOSE</div>
       <h1>Good lab prep<br/><span>should be shared.</span></h1>
-      <p>Lablo brings BMSCE lab programs, clear explanations, and viva practice together, so students can spend less time hunting for notes and more time understanding the work.</p>
+      <p>Lablo brings engineering lab programs, clear explanations, and viva practice together, so students can spend less time hunting for notes and more time understanding the work.</p>
     </section>
 
     <section className="about-story">
       <div className="about-story-mark">l<span>.</span></div>
-      <div className="about-story-copy"><div className="section-kicker">THE PERSON BEHIND LABLO</div><h2>Built by Bisista Shrestha.</h2><p>I’m Bisista, the creator and developer of Lablo. I started this project to make practical preparation feel a little more clear, useful, and student-friendly, beginning with the labs at BMSCE.</p><p>Lablo is a work in progress. The content grows from course references and gets shaped into examples students can actually learn from.</p></div>
+      <div className="about-story-copy"><div className="section-kicker">THE PERSON BEHIND LABLO</div><h2>Built by Bisista Shrestha.</h2><p>I’m Bisista, the creator and developer of Lablo. I started this project to make practical preparation feel a little more clear, useful, and student-friendly, starting with engineering and computer science labs.</p><p>Lablo is a work in progress. The content grows from course references and gets shaped into examples students can actually learn from.</p></div>
     </section>
 
     <section className="about-contributors">

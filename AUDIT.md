@@ -1,0 +1,38 @@
+# Lablo Production Readiness Audit
+
+**Scope:** Read-only review of the current source tree, configuration, routes, and lab data before implementation work. This audit does not change the existing site or its content. Findings are grouped by area and ordered roughly by impact.
+
+**Application:** Next.js 16 App Router, React 19, TypeScript; static educational site hosted on Vercel. The two dynamic route families already expose `generateStaticParams`, so their known pages can be generated at build time.
+
+## Security
+
+- **[High] No response security headers are configured.** The Next config currently only sets the tracing root; there is no Vercel headers configuration for CSP, HSTS, frame protections, MIME sniffing, referrer policy, permissions, COOP, or CORP. A strict CSP needs a deployment-compatible plan because Next.js hydration may require script authorization. References: [`next.config.ts`](next.config.ts), [`src/app/layout.tsx`](src/app/layout.tsx).
+- **[Medium] Third-party resources are loaded at runtime.** Google Fonts is imported from the stylesheet, and Vercel Analytics is rendered from the root layout. This adds external request/privacy/availability dependencies and should be reviewed against the no-tracking-cookies requirement. References: [`src/app/globals.css:1`](src/app/globals.css), [`src/app/layout.tsx:2,12`](src/app/layout.tsx), [`package.json`](package.json).
+- **[Low] Secret protection is partly in place, but history has not been scanned.** `.gitignore` already ignores `.env*` and `.vercel`; no ignore-file change is needed. A repository and Git-history secret scan has not been run in this pre-security phase, so rotation advice cannot yet be determined. Reference: [`.gitignore`](.gitignore).
+- **[Informational] No obvious unsafe DOM or URL storage sinks were found in the application source review.** The source search found no `innerHTML`, `eval`, `document.write`, `localStorage`, or direct URL parameter/hash reads. No `target="_blank"` links were found. This is a source review, not a security scan of Git history or generated/deployed output. References: `src/`.
+- **[Low] Clipboard rejection is not handled.** The copy-code button assumes clipboard access succeeds; permission or insecure-context failures can leave the user without feedback. Reference: [`src/components/copy-code.tsx:7-11`](src/components/copy-code.tsx).
+
+## SEO
+
+- **[High] Route pages have no unique metadata.** Only the root layout defines a title and description, so subject and experiment pages inherit generic metadata. Canonical URLs, Open Graph/Twitter metadata, and route-specific descriptions are absent. References: [`src/app/layout.tsx:5-8`](src/app/layout.tsx), [`src/app/subjects/[slug]/page.tsx`](src/app/subjects/%5Bslug%5D/page.tsx), [`src/app/programs/[slug]/page.tsx`](src/app/programs/%5Bslug%5D/page.tsx).
+- **[High] Sitemap and crawler directives are absent.** There are no `sitemap.ts` or `robots.ts` files and no equivalent public files. References: `src/app/`.
+- **[Medium] Social preview and site identity assets are incomplete.** No Open Graph image, Twitter card image, manifest, or full favicon set is present in the app tree. References: `src/app/`, [`src/app/layout.tsx`](src/app/layout.tsx).
+- **[Medium] Structured data is absent.** The pages do not emit WebSite, Organization, BreadcrumbList, or learning-resource structured data. Breadcrumbs are displayed as generic `div` containers rather than semantic breadcrumb navigation. References: [`src/app/page.tsx`](src/app/page.tsx), [`src/app/subjects/page.tsx`](src/app/subjects/page.tsx), [`src/app/subjects/[slug]/page.tsx`](src/app/subjects/%5Bslug%5D/page.tsx), [`src/app/programs/[slug]/page.tsx`](src/app/programs/%5Bslug%5D/page.tsx), [`src/app/about/page.tsx`](src/app/about/page.tsx).
+- **[Medium] Lab pages have useful study sections but omit standard experiment-report sections.** Program pages include problem, input, pseudocode, code, output, state tree where provided, walkthrough, complexity, mistakes, and viva questions. The data model does not provide explicit aim, apparatus, procedure, or results fields; thin/in-development subjects have no experiment pages yet. References: [`src/data/labs.ts:18-35`](src/data/labs.ts), [`src/app/programs/[slug]/page.tsx:31-51`](src/app/programs/%5Bslug%5D/page.tsx), [`src/data/ai-programs.ts`](src/data/ai-programs.ts).
+- **[Low] Keyword and content planning deliverables are not present.** There is no keyword map or content plan yet; these are planning outputs rather than a crawlability defect.
+- **[Positive] Known subject and experiment routes are statically generated, and pages render meaningful HTML from server components.** `generateStaticParams` is present for both dynamic route families. References: [`src/app/subjects/[slug]/page.tsx:6`](src/app/subjects/%5Bslug%5D/page.tsx), [`src/app/programs/[slug]/page.tsx:7`](src/app/programs/%5Bslug%5D/page.tsx).
+
+## Quality / Performance / Accessibility
+
+- **[High] There is no automated quality or deployment check pipeline.** `lint` only runs TypeScript (`tsc --noEmit`); no ESLint, formatting, unit/smoke checks, HTML validation, link checker, or Lighthouse CI configuration is present. References: [`package.json`](package.json), repository root (no `.github/workflows/`).
+- **[Medium] Keyboard accessibility needs a pass.** There is no skip link. The mobile menu and catalog controls need keyboard/focus and screen-reader checks; the subject-strip cards have a focus-visible style, but a consistent site-wide focus treatment is not evident. References: [`src/app/layout.tsx`](src/app/layout.tsx), [`src/components/chrome.tsx:6-14`](src/components/chrome.tsx), [`src/components/search-catalog.tsx:29-32`](src/components/search-catalog.tsx), [`src/app/globals.css`](src/app/globals.css).
+- **[Medium] External font CSS can delay rendering and weaken offline behavior.** Fonts are fetched from Google Fonts rather than self-hosted, and no local font fallback assets are tracked. Reference: [`src/app/globals.css:1`](src/app/globals.css).
+- **[Medium] Offline/PWA support is not configured.** There is no manifest or service worker. This is a requested capability but should be introduced with an explicit cache policy so stale educational code and assets are handled predictably.
+- **[Low] Responsive CSS exists but target widths have not been verified.** Breakpoints are defined, but no documented checks have been run at 320, 768, 1280, and 1920 px. Reference: [`src/app/globals.css`](src/app/globals.css).
+- **[Low] Lighthouse baseline is not recorded.** The pre-change TypeScript check and production build both pass, and Next.js reports the known subject and experiment routes as static HTML/SSG. No Lighthouse run has been performed, so there are no defensible before scores to report yet.
+- **[Low] Lab complexity metadata contains a known mismatch for Tic Tac Toe after the simple-agent change.** Its current implementation tests immediate wins/threats, but the listed complexity still describes game-tree search and recursion depth. Reference: [`src/data/tic-tac-toe-program.ts:83`](src/data/tic-tac-toe-program.ts).
+- **[Positive] Motion reduction is already partially supported.** The stylesheet includes `prefers-reduced-motion` rules. Reference: [`src/app/globals.css:11,47`](src/app/globals.css).
+
+## Phase boundary
+
+This is the requested pre-implementation audit. No SEO, security, quality, or visual changes have been applied. The secret/history scan, dependency audit, Lighthouse baseline, and viewport checks remain for their corresponding implementation phases. `npm run lint` and `npm run build` passed after writing this audit.

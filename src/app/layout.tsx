@@ -4,8 +4,8 @@ import "./globals.css";
 import { Header, Footer } from "@/components/chrome";
 
 export const metadata: Metadata = {
-  title: "Lablo BMSCE — Ace every practical",
-  description: "BMSCE lab programs, clear explanations, and viva practice for the practical that’s next.",
+  title: "Lablo — Engineering labs, made clear",
+  description: "Engineering lab programs, clear explanations, and viva practice for the practical that’s next.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

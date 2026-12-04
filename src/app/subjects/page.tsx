@@ -5,10 +5,10 @@ export default function SubjectsPage() {
   return <main className="inner-page">
     <div className="inner-hero">
       <div className="breadcrumb"><Link href="/">Home</Link><span>/</span>Subjects</div>
-      <div className="section-kicker">BMSCE LABS · PICK UP WHERE CLASS LEFT OFF</div>
+      <div className="section-kicker">ENGINEERING LABS · PICK UP WHERE CLASS LEFT OFF</div>
       <h1>Your labs,<br/><span>all in one place.</span></h1>
-      <p>Built around BMSCE practicals, with room to grow as we add your course references.</p>
-      <div className="inner-hero-stats"><span><b>{subjects.length}</b> BMSCE subjects</span><i>·</i><span><b>{programs.length}</b> experiments available now</span><i>·</i><span>Made for the practical room</span></div>
+      <p>Built around engineering and computer science practicals, with room to grow as we add more course references.</p>
+      <div className="inner-hero-stats"><span><b>{subjects.length}</b> subjects</span><i>·</i><span><b>{programs.length}</b> experiments available now</span><i>·</i><span>Made for the practical room</span></div>
     </div>
     <div className="subject-grid">{subjects.map((subject, index) => {
       const items = programsFor(subject.slug);

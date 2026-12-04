@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getProgram, getSubject, programs, programsFor } from "@/data/labs";
+import { CopyCode } from "@/components/copy-code";
+import { ExperimentMark } from "@/components/experiment-mark";
 
 export function generateStaticParams() { return programs.map(({ slug }) => ({ slug })); }
 
@@ -10,7 +12,6 @@ export default async function ProgramPage({ params }: { params: Promise<{ slug: 
   if (!program) notFound();
   const subject = getSubject(program.subject)!;
   const otherExperiments = programsFor(subject.slug).filter((item) => item.slug !== program.slug);
-  const extension = program.language === "SQL" ? "sql" : program.language === "Python" ? "py" : program.language === "C" ? "c" : program.language === "Java" ? "java" : "cpp";
 
   return <main className="program-page">
     <div className="program-hero">
@@ -18,7 +19,7 @@ export default async function ProgramPage({ params }: { params: Promise<{ slug: 
       <div className="section-kicker">{subject.code} <span>·</span> EXPERIMENT</div>
       <h1>{program.title}</h1>
       <p>{program.summary}</p>
-      <div className="program-meta"><span>{program.difficulty}</span><i>·</i><span>{program.time}</span><i>·</i><span>{program.language}</span></div>
+      <div className="program-meta"><ExperimentMark number={program.number} color={subject.color}/></div>
     </div>
     <div className="program-layout">
       <aside className="program-toc">
@@ -35,10 +36,11 @@ export default async function ProgramPage({ params }: { params: Promise<{ slug: 
         <section id="solution">
           <div className="section-kicker">{program.pseudocode ? "03 / IMPLEMENTATION" : "02 / IMPLEMENTATION"}</div><h2>Code</h2><p>Use the supplied example first. Then change one input and trace the result yourself.</p>
           <div className="code-output-grid">
-            <div className="solution-code"><div className="solution-code-top"><div className="window-dots"><i/><i/><i/></div><span>{program.slug.replaceAll("-", "_")}.{extension}</span><b>{program.language}</b></div><pre><code>{program.code}</code></pre></div>
+            <div className="solution-code"><div className="solution-code-top"><div className="window-dots"><i/><i/><i/></div><span>{program.slug.replaceAll("-", "_")}</span><ExperimentMark number={program.number} color={subject.color}/><CopyCode code={program.code}/></div><pre><code>{program.code}</code></pre></div>
             <div className="expected-output"><div className="expected-output-top"><span>EXPECTED OUTPUT</span><i>● SAMPLE RUN</i></div><pre>{program.output}</pre></div>
           </div>
         </section>
+        {program.stateTree && <section id="state-tree"><div className="section-kicker">AFTER THE OUTPUT / SEARCH TRACE</div><h2>State-space tree</h2><pre className="state-tree"><code>{program.stateTree}</code></pre></section>}
         <section id="how-to-solve">
           <div className="section-kicker">{program.pseudocode ? "04 / WORK THROUGH IT" : "03 / WORK THROUGH IT"}</div><h2>How to solve</h2>
           <div className="walkthrough-steps">{program.explanation.map((step, index) => <div className="walkthrough-step" key={step}><span>0{index + 1}</span><p>{step}</p></div>)}</div>
