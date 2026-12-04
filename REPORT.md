@@ -16,15 +16,15 @@ The Quality phase adds repeatable checks for formatting, linting and TypeScript,
 
 ## Lighthouse mobile scores
 
-Measured locally on 2026-12-04 with Lighthouse CI against the production build. These are single-run lab measurements and may vary by machine.
+Measured locally on 2026-12-04 with Lighthouse CI, mobile emulation at 375 × 812, one run per page. The retrospective baseline uses the original pre-hardening revision `040dadc`; the after scores use the completed site. Scores are lab measurements and may vary by machine.
 
-| Page                    | Performance | Accessibility | Best Practices | SEO |
-| ----------------------- | ----------: | ------------: | -------------: | --: |
-| Home                    |         100 |            96 |             96 | 100 |
-| AI subject              |         100 |           100 |             96 | 100 |
-| First Order Unification |         100 |           100 |             96 | 100 |
+| Page                    | Performance Before → After | Accessibility Before → After | Best Practices Before → After | SEO Before → After |
+| ----------------------- | -------------------------: | ---------------------------: | ----------------------------: | -----------------: |
+| Home                    |                   99 → 100 |                      96 → 96 |                       96 → 96 |          100 → 100 |
+| AI subject              |                   99 → 100 |                     95 → 100 |                       96 → 96 |          100 → 100 |
+| First Order Unification |                   99 → 100 |                     96 → 100 |                       96 → 96 |          100 → 100 |
 
-No before-phase Lighthouse baseline was captured, so a before/after comparison is unavailable. Lighthouse CI gates accessibility at 95 and reports performance, SEO, and best-practices thresholds for follow-up.
+The original revision's Lighthouse collection completed, but its recommended assertions returned a nonzero status for contrast, browser-console errors, unused JavaScript, and render-blocking requests. The score reports were generated. The current Lighthouse CI configuration gates accessibility at 95 and reports performance, SEO, and best-practices thresholds for follow-up.
 
 ## User-visible Quality changes
 
