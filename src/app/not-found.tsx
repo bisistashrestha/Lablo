@@ -1,4 +1,11 @@
 import Link from "next/link";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Lablo 404: Page Not Found | Browse Engineering Labs",
+  description: "This Lablo page could not be found. Return to the engineering lab subjects list to browse practical programs, worked examples, and viva preparation.",
+  robots: { index: false, follow: true },
+};
 
 export default function NotFound() {
   return (

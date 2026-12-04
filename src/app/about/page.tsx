@@ -1,11 +1,19 @@
 import Link from "next/link";
+import { Breadcrumbs } from "@/components/breadcrumbs";
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata = pageMetadata({
+  path: "/about",
+  title: "About Lablo: Engineering Lab Exam Prep for Students",
+  description: "Meet the student behind Lablo, a growing collection of engineering lab programs with worked code, clear explanations, sample output, and viva preparation.",
+});
 
 const contributors: string[] = [];
 
 export default function AboutPage() {
   return <main className="about-page">
     <section className="about-hero">
-      <div className="breadcrumb"><Link href="/">Home</Link><span>/</span>About</div>
+      <Breadcrumbs items={[{ name: "Home", path: "/" }, { name: "About", path: "/about" }]} />
       <div className="section-kicker">A SMALL PROJECT WITH A PRACTICAL PURPOSE</div>
       <h1>Good lab prep<br/><span>should be shared.</span></h1>
       <p>Lablo brings engineering lab programs, clear explanations, and viva practice together, so students can spend less time hunting for notes and more time understanding the work.</p>

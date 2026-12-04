@@ -2,10 +2,21 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   outputFileTracingRoot: process.cwd(),
+  trailingSlash: false,
   poweredByHeader: false,
   productionBrowserSourceMaps: false,
   experimental: {
     sri: { algorithm: "sha256" },
+  },
+  async redirects() {
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "www.lablo.vercel.app" }],
+        destination: "https://lablo.vercel.app/:path*",
+        permanent: true,
+      },
+    ];
   },
   async headers() {
     return [

@@ -1,6 +1,22 @@
 import Link from "next/link";
+import { JsonLd } from "@/components/json-ld";
 import { SearchCatalog } from "@/components/search-catalog";
 import { subjects } from "@/data/labs";
+import { pageMetadata, SITE_NAME, SITE_URL } from "@/lib/seo";
+
+export const metadata = pageMetadata({
+  path: "/",
+  title: "Lablo | Engineering Lab Programs & Viva Preparation",
+  description: "Lablo helps engineering students prepare for practical exams with worked lab programs, Python code, sample output, guided explanations, common mistakes, and viva questions.",
+});
+
+const websiteJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: SITE_NAME,
+  url: SITE_URL,
+  inLanguage: "en",
+};
 
 function CodeWindow() {
   return <div className="code-window"><div className="code-top"><div className="window-dots"><i/><i/><i/></div><span>tic_tac_toe.py</span><span className="code-lang">PY</span></div><div className="code-body"><div className="line"><b>01</b><code><strong>def</strong> print_board(board):</code></div><div className="line"><b>02</b><code>    <strong>for</strong> row <strong>in</strong> board:</code></div><div className="line"><b>03</b><code>        print(<mark>" | "</mark>.join(row))</code></div><div className="line"><b>04</b><code>        print(<mark>"---------"</mark>)</code></div><div className="line"><b>05</b><code>&nbsp;</code></div><div className="line"><b>06</b><code><strong>def</strong> has_won(board, mark):</code></div><div className="line active-line"><b>07</b><code>    lines = board + list(zip(*board))</code></div><div className="line"><b>08</b><code>    lines += [[board[i][i] <strong>for</strong> i <strong>in</strong> range(3)],</code></div><div className="line"><b>09</b><code>              [board[i][2 - i] <strong>for</strong> i <strong>in</strong> range(3)]]</code></div><div className="line"><b>10</b><code>    <strong>return</strong> any(</code></div><div className="line"><b>11</b><code>        all(cell == mark <strong>for</strong> cell <strong>in</strong> line)</code></div><div className="line"><b>12</b><code>        <strong>for</strong> line <strong>in</strong> lines</code></div><div className="line"><b>13</b><code>    )</code></div></div><div className="code-status"><span><i/> Ready to play</span><span>2 PLAYERS <b>✳</b></span></div></div>;
@@ -8,6 +24,7 @@ function CodeWindow() {
 
 export default function Home() {
   return <main>
+    <JsonLd data={websiteJsonLd}/>
     <section className="hero"><div className="hero-inner"><div className="hero-copy"><div className="eyebrow"><span className="eyebrow-star">✳</span> ENGINEERING PRACTICALS, ON CALL <span className="eyebrow-line"/></div><h1>The practical<br/>starts <span>clicking.</span></h1><p className="hero-lede">Your engineering lab programs, properly explained.<br/>So you can walk in ready — not just memorized.</p><div className="hero-actions"><Link href="/subjects" className="button button-lime">Find your subject <span>↗</span></Link><a className="quiet-link" href="#programs">See what’s inside <span>↓</span></a></div><div className="hero-proof"><div className="proof-board" aria-hidden="true"><span>X</span><span/><span>O</span><span/><span>X</span><span/><span>O</span><span/><span/></div><span>Made for the lab bench<br/><b>and the viva after.</b></span></div></div><div className="hero-art"><div className="orbit orbit-one"/><div className="orbit orbit-two"/><div className="art-label label-top"><span className="label-dot"/>LESS PANIC, MORE PRACTICE</div><CodeWindow/><div className="float-note"><span className="float-icon">✳</span><span>Oh, that’s<br/><b>how it works.</b></span></div><div className="art-caption">01 <span>/</span> make it make sense</div></div></div><div className="hero-bottom"><span>BUILT FOR YOUR NEXT PRACTICAL</span><span className="scroll-hint">SCROLL TO GET STARTED <i>↓</i></span><span>CODE MADE CLEAR · VIVA READY</span></div></section>
     <section className="subject-strip"><div className="section-kicker">EXPLORE YOUR SUBJECTS</div><div className="subject-strip-items">{subjects.map((subject) => <Link href={`/subjects/${subject.slug}`} key={subject.slug} className={`subject-strip-link subject-theme-${subject.slug}`}><span className="subject-card-icon">{subject.icon}</span><span className="subject-card-copy"><small>ENGINEERING LAB</small><b>{subject.name}</b></span><span className="subject-card-decoration" aria-hidden="true"/><i aria-hidden="true">↗</i></Link>)}</div></section>
     <section className="section programs-section" id="programs"><div className="section-heading"><div><div className="section-kicker">PRACTICE, WITH PURPOSE</div><h2>Less cramming.<br/><span>More getting it.</span></h2></div><p>Find the program. Understand the logic. Know what to say when your professor asks, “Why?”</p></div><SearchCatalog compact/></section>

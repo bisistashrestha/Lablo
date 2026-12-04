@@ -1,10 +1,40 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import { Breadcrumbs } from "@/components/breadcrumbs";
 import { getProgram, getSubject, programs, programsFor } from "@/data/labs";
 import { CopyCode } from "@/components/copy-code";
 import { ExperimentMark } from "@/components/experiment-mark";
+import { JsonLd } from "@/components/json-ld";
+import { pageMetadata, SITE_URL } from "@/lib/seo";
 
 export function generateStaticParams() { return programs.map(({ slug }) => ({ slug })); }
+
+const programSeoTitles: Record<string, string> = {
+  "tic-tac-toe-game": "Tic Tac Toe Agent Lab Program",
+  "vacuum-cleaner-agent": "Two-Room Vacuum Cleaner Agent",
+  "eight-puzzle-dfs": "8-Puzzle Depth-First Search",
+  "eight-puzzle-iterative-deepening": "8-Puzzle Iterative Deepening",
+  "eight-puzzle-a-star": "8-Puzzle A-Star Search Algorithm",
+  "four-queens-hill-climbing": "4-Queens Hill Climbing Search",
+  "eight-queens-simulated-annealing": "4-Queens Simulated Annealing",
+  "propositional-entailment-truth-table": "Propositional Logic Truth Tables",
+  "first-order-unification": "First-Order Logic Unification",
+  "forward-chaining-crime-knowledge-base": "Forward Chaining Inference",
+  "first-order-resolution-john-likes-peanuts": "First-Order Logic Resolution",
+  "alpha-beta-pruning": "Alpha-Beta Pruning Game Search",
+};
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const program = getProgram(slug);
+  if (!program) notFound();
+  const seoTitle = programSeoTitles[program.slug];
+  return pageMetadata({
+    path: `/programs/${program.slug}`,
+    title: `${seoTitle} | AI Lab Exam Prep - Lablo`,
+    description: `Learn ${seoTitle}: review the worked Python code, sample input and output, guided explanation, common mistakes, and viva questions for this AI lab practical.`,
+  });
+}
 
 export default async function ProgramPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -12,10 +42,37 @@ export default async function ProgramPage({ params }: { params: Promise<{ slug: 
   if (!program) notFound();
   const subject = getSubject(program.subject)!;
   const otherExperiments = programsFor(subject.slug).filter((item) => item.slug !== program.slug);
+  const canonicalUrl = `${SITE_URL}/programs/${program.slug}`;
+  const learningJsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "LearningResource",
+        name: program.title,
+        description: program.summary,
+        url: canonicalUrl,
+        inLanguage: "en",
+        learningResourceType: "AI lab programming practical",
+        educationalUse: "study",
+        isAccessibleForFree: true,
+        about: subject.name,
+        provider: { "@id": `${SITE_URL}/#organization` },
+      },
+      {
+        "@type": "FAQPage",
+        mainEntity: program.viva.map(({ question, answer }) => ({
+          "@type": "Question",
+          name: question,
+          acceptedAnswer: { "@type": "Answer", text: answer },
+        })),
+      },
+    ],
+  };
 
   return <main className="program-page">
+    <JsonLd data={learningJsonLd}/>
     <div className="program-hero">
-      <div className="breadcrumb"><Link href="/">Home</Link><span>/</span><Link href="/subjects">Subjects</Link><span>/</span><Link href={`/subjects/${subject.slug}`}>{subject.short}</Link></div>
+      <Breadcrumbs items={[{ name: "Home", path: "/" }, { name: "Subjects", path: "/subjects" }, { name: subject.name, path: `/subjects/${subject.slug}` }, { name: program.title, path: `/programs/${program.slug}` }]} />
       <div className="section-kicker">{subject.code} <span>·</span> EXPERIMENT</div>
       <h1>{program.title}</h1>
       <p>{program.summary}</p>

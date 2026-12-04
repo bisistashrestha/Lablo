@@ -1,10 +1,18 @@
 import Link from "next/link";
+import { Breadcrumbs } from "@/components/breadcrumbs";
 import { subjects, programs, programsFor } from "@/data/labs";
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata = pageMetadata({
+  path: "/subjects",
+  title: "Engineering Lab Subjects & Practical Guides | Lablo",
+  description: "Browse engineering lab subjects on Lablo, then open available practicals with worked Python code, sample input and output, clear explanations, and viva questions.",
+});
 
 export default function SubjectsPage() {
   return <main className="inner-page">
     <div className="inner-hero">
-      <div className="breadcrumb"><Link href="/">Home</Link><span>/</span>Subjects</div>
+      <Breadcrumbs items={[{ name: "Home", path: "/" }, { name: "Subjects", path: "/subjects" }]} />
       <div className="section-kicker">ENGINEERING LABS · PICK UP WHERE CLASS LEFT OFF</div>
       <h1>Your labs,<br/><span>all in one place.</span></h1>
       <p>Built around engineering and computer science practicals, with room to grow as we add more course references.</p>
