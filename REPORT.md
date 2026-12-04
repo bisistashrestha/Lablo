@@ -45,3 +45,14 @@ npm run check:html
 npm run test:e2e
 npm run lighthouse
 ```
+
+## Manual steps for the site owner
+
+- [ ] Confirm the production hostname. The site currently uses `https://lablo.vercel.app` for canonical metadata, sitemap URLs, and `security.txt`.
+- [ ] In Vercel, attach the confirmed production domain and configure DNS. Add the `www` hostname if it should redirect to the apex domain; the current redirect only covers `www.lablo.vercel.app`.
+- [ ] Verify the domain in Google Search Console and Bing Webmaster Tools, then submit `https://<confirmed-domain>/sitemap.xml` to each.
+- [ ] The response already sends the HSTS preload directive. After confirming every affected hostname and subdomain supports HTTPS, submit the domain to the HSTS preload service and monitor its requirements.
+- [ ] Review the Gitleaks workflow result in GitHub Actions. The pre-change audit did not record a scan result or identify a credential to rotate; rotate any credential that the completed scan flags.
+- [ ] Configure GitHub branch protection to require the `app-checks` and `secrets` workflow jobs before merging.
+
+No analytics provider choice or contact email is needed for the current configuration. `security.txt` uses GitHub's private vulnerability reporting link rather than an invented email address.
