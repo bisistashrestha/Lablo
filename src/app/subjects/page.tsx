@@ -12,7 +12,7 @@ export default function SubjectsPage() {
     </div>
     <div className="subject-grid">{subjects.map((subject, index) => {
       const items = programsFor(subject.slug);
-      return <Link href={`/subjects/${subject.slug}`} className="subject-card" key={subject.slug} style={{ ["--subject-tint" as string]: subject.tint, ["--subject-color" as string]: subject.color }}>
+      return <Link href={`/subjects/${subject.slug}`} className={`subject-card subject-theme-${subject.slug}`} key={subject.slug}>
         <div className="subject-card-top"><span className="subject-icon">{subject.icon}</span>{subject.status ? <span className="development-badge">IN DEVELOPMENT</span> : <span className="subject-index">{String(index + 1).padStart(2, "0")} / {String(subjects.length).padStart(2, "0")}</span>}</div>
         <div className="subject-code">{subject.code}</div><h2>{subject.name}</h2><p>{subject.description}</p><div className="subject-focus">{subject.focus}</div>
         <div className="subject-card-bottom"><span>{subject.status ? "Content is being prepared" : `${items.length} ${items.length === 1 ? "experiment" : "experiments"} available`}</span><span className="arrow-circle">↗</span></div>

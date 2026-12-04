@@ -33,7 +33,7 @@ export function SearchCatalog({ compact = false }: { compact?: boolean }) {
       {filtered.length ? (compact ? filtered.slice(0, 6) : filtered).map((program) => {
         const subject = subjects.find((item) => item.slug === program.subject)!;
         return <Link className="program-card" href={`/programs/${program.slug}`} key={program.slug}>
-          <div className="program-card-top"><span className="mini-subject" style={{ color: subject.color, background: subject.tint }}>{subject.short}</span><span className="arrow-circle">↗</span></div>
+          <div className="program-card-top"><span className={`mini-subject subject-theme-${subject.slug}`}>{subject.short}</span><span className="arrow-circle">↗</span></div>
           <h3>{program.title}</h3><p>{program.summary}</p><div className="program-card-foot"><ExperimentMark number={program.number} color={subject.color}/></div>
         </Link>;
       }) : <div className="empty-state"><span>⌕</span><h3>No lab match yet.</h3><p>Try a different keyword or switch subjects.</p></div>}
