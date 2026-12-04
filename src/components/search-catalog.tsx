@@ -1,10 +1,21 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { programs, subjects } from "@/data/labs";
+import type { LabProgram, Subject } from "@/data/labs";
 import { ExperimentMark } from "@/components/experiment-mark";
 
-export function SearchCatalog({ compact = false }: { compact?: boolean }) {
+type CatalogProgram = Pick<LabProgram, "slug" | "title" | "summary" | "subject" | "number">;
+type CatalogSubject = Pick<Subject, "slug" | "name" | "short" | "color">;
+
+export function SearchCatalog({
+  programs,
+  subjects,
+  compact = false,
+}: {
+  programs: CatalogProgram[];
+  subjects: CatalogSubject[];
+  compact?: boolean;
+}) {
   const [query, setQuery] = useState("");
   const [active, setActive] = useState("all");
   const searchRef = useRef<HTMLInputElement>(null);
