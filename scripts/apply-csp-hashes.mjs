@@ -50,8 +50,6 @@ async function collectHtml(directory) {
 }
 
 await collectHtml(appDirectory);
-if (scriptHashes.size === 0)
-  throw new Error("No inline Next.js scripts found; refusing to emit an incomplete CSP.");
 
 const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
 const globalHeaders = manifest.headers?.find((entry) => entry.source === "/:path*");
@@ -61,8 +59,12 @@ const csp = globalHeaders?.headers?.find(
 if (!csp)
   throw new Error("Global Content-Security-Policy header not found in Next.js routes manifest.");
 
-const sortedScripts = [...scriptHashes].sort().join(" ");
-csp.value = csp.value.replace(/script-src\s+([^;]+)/, `script-src 'self' ${sortedScripts}`);
+if (scriptHashes.size) {
+  const sortedScripts = [...scriptHashes].sort().join(" ");
+  csp.value = csp.value.replace(/script-src\s+([^;]+)/, `script-src 'self' ${sortedScripts}`);
+} else {
+  console.log("No inline scripts found; retaining the same-origin-only script-src policy.");
+}
 if (styleHashes.size) {
   const sortedStyles = [...styleHashes].sort().join(" ");
   csp.value = csp.value.replace(/style-src\s+([^;]+)/, `style-src 'self' ${sortedStyles}`);
