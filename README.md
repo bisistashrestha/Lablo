@@ -27,7 +27,7 @@ Open `http://localhost:3000` while the development server is running.
 | `npm run lint`         | Run ESLint and TypeScript checks.                                                                                             |
 | `npm run format`       | Format source, configs, scripts, tests, and Markdown.                                                                         |
 | `npm run format:check` | Verify formatting without changing files.                                                                                     |
-| `npm run build`        | Create the optimized production build and apply strict CSP hashes.                                                            |
+| `npm run build`        | Create the optimized production build.                                                                                        |
 | `npm run start`        | Serve the production build locally.                                                                                           |
 | `npm run check:static` | Check prerendered pages, headings, skip links, images, and internal links. Requires a build.                                  |
 | `npm run check:html`   | Validate generated HTML. Requires a build.                                                                                    |

@@ -7,7 +7,9 @@ export function ExperimentMark({ number, color }: { number: string; color: strin
         ? "bis"
         : color === "#9eafd2"
           ? "oom"
-          : "default";
+          : color === "#d9a441"
+            ? "cn"
+            : "default";
   return (
     <span className={`experiment-mark mark-${variant} mark-theme-${theme}`} aria-hidden="true">
       <i />

@@ -5,7 +5,7 @@ import type { LabProgram, Subject } from "@/data/labs";
 import { ExperimentMark } from "@/components/experiment-mark";
 
 type CatalogProgram = Pick<LabProgram, "slug" | "title" | "summary" | "subject" | "number">;
-type CatalogSubject = Pick<Subject, "slug" | "name" | "short" | "color">;
+type CatalogSubject = Pick<Subject, "slug" | "name" | "short" | "color" | "status">;
 
 export function SearchCatalog({
   programs,
@@ -57,7 +57,6 @@ export function SearchCatalog({
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />
-          <kbd>Ctrl K</kbd>
         </label>
         <span className="result-count" aria-live="polite" aria-atomic="true">
           {filtered.length} {filtered.length === 1 ? "program" : "programs"}
@@ -77,32 +76,50 @@ export function SearchCatalog({
         ))}
       </div>
       <div className={`program-grid ${compact ? "compact-grid" : ""}`}>
-        {filtered.length ? (
-          (compact ? filtered.slice(0, 6) : filtered).map((program) => {
-            const subject = subjects.find((item) => item.slug === program.subject)!;
-            return (
-              <Link className="program-card" href={`/programs/${program.slug}`} key={program.slug}>
-                <div className="program-card-top">
-                  <span className={`mini-subject subject-theme-${subject.slug}`}>
-                    {subject.short}
-                  </span>
-                  <span className="arrow-circle">↗</span>
+        {filtered.length
+          ? (compact ? filtered.slice(0, 6) : filtered).map((program) => {
+              const subject = subjects.find((item) => item.slug === program.subject)!;
+              return (
+                <Link
+                  className="program-card"
+                  href={`/programs/${program.slug}`}
+                  key={program.slug}
+                >
+                  <div className="program-card-top">
+                    <span className={`mini-subject subject-theme-${subject.slug}`}>
+                      {subject.short}
+                    </span>
+                    <span className="arrow-circle">↗</span>
+                  </div>
+                  <h3>{program.title}</h3>
+                  <p>{program.summary}</p>
+                  <div className="program-card-foot">
+                    <ExperimentMark number={program.number} color={subject.color} />
+                  </div>
+                </Link>
+              );
+            })
+          : (() => {
+              const selected = subjects.find((item) => item.slug === active);
+              const subjectEmpty =
+                selected && !programs.some((program) => program.subject === selected.slug);
+              return subjectEmpty ? (
+                <div className="empty-state">
+                  <span>✳</span>
+                  <h3>{selected.name} is in development.</h3>
+                  <p>Its experiments are on the way. Check back soon.</p>
+                  <Link className="text-link" href={`/subjects/${selected.slug}`}>
+                    View subject <span>↗</span>
+                  </Link>
                 </div>
-                <h3>{program.title}</h3>
-                <p>{program.summary}</p>
-                <div className="program-card-foot">
-                  <ExperimentMark number={program.number} color={subject.color} />
+              ) : (
+                <div className="empty-state">
+                  <span>⌕</span>
+                  <h3>No lab match yet.</h3>
+                  <p>Try a different keyword or switch subjects.</p>
                 </div>
-              </Link>
-            );
-          })
-        ) : (
-          <div className="empty-state">
-            <span>⌕</span>
-            <h3>No lab match yet.</h3>
-            <p>Try a different keyword or switch subjects.</p>
-          </div>
-        )}
+              );
+            })()}
       </div>
       {compact && (
         <Link className="text-link" href="/subjects">

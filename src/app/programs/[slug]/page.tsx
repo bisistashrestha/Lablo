@@ -5,36 +5,24 @@ import { getProgram, getSubject, programs, programsFor } from "@/data/labs";
 import { CopyCode } from "@/components/copy-code";
 import { ExperimentMark } from "@/components/experiment-mark";
 import { JsonLd } from "@/components/json-ld";
+import { examQuestionsFor } from "@/data/exam-questions";
+import { getAlgorithm } from "@/data/bis-algorithms";
 import { pageMetadata, SITE_URL } from "@/lib/seo";
 
 export function generateStaticParams() {
   return programs.map(({ slug }) => ({ slug }));
 }
 
-const programSeoTitles: Record<string, string> = {
-  "tic-tac-toe-game": "Tic Tac Toe Agent Lab Program",
-  "vacuum-cleaner-agent": "Two-Room Vacuum Cleaner Agent",
-  "eight-puzzle-dfs": "8-Puzzle Depth-First Search",
-  "eight-puzzle-iterative-deepening": "8-Puzzle Iterative Deepening",
-  "eight-puzzle-a-star": "8-Puzzle A-Star Search Algorithm",
-  "four-queens-hill-climbing": "4-Queens Hill Climbing Search",
-  "eight-queens-simulated-annealing": "4-Queens Simulated Annealing",
-  "propositional-entailment-truth-table": "Propositional Logic Truth Tables",
-  "first-order-unification": "First-Order Logic Unification",
-  "forward-chaining-crime-knowledge-base": "Forward Chaining Inference",
-  "first-order-resolution-john-likes-peanuts": "First-Order Logic Resolution",
-  "alpha-beta-pruning": "Alpha-Beta Pruning Game Search",
-};
-
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const program = getProgram(slug);
   if (!program) notFound();
-  const seoTitle = programSeoTitles[program.slug];
+  const { seoTitle, language } = program;
+  const subject = getSubject(program.subject)!;
   return pageMetadata({
     path: `/programs/${program.slug}`,
-    title: `${seoTitle} | AI Lab Exam Prep - Lablo`,
-    description: `Learn ${seoTitle}: review the worked Python code, sample input and output, guided explanation, common mistakes, and viva questions for this AI lab practical.`,
+    title: `${seoTitle} | ${subject.short} Lab Exam Prep - Lablo`,
+    description: `Learn ${seoTitle}: review the worked ${language} code, sample input and output, guided explanation, common mistakes, and viva questions for this ${subject.short} lab practical.`,
   });
 }
 
@@ -43,6 +31,8 @@ export default async function ProgramPage({ params }: { params: Promise<{ slug: 
   const program = getProgram(slug);
   if (!program) notFound();
   const subject = getSubject(program.subject)!;
+  const askedIn = examQuestionsFor(subject.slug, program.slug);
+  const algorithm = program.algorithm ? getAlgorithm(program.algorithm) : undefined;
   const otherExperiments = programsFor(subject.slug).filter((item) => item.slug !== program.slug);
   const canonicalUrl = `${SITE_URL}/programs/${program.slug}`;
   const learningJsonLd = {
@@ -54,7 +44,7 @@ export default async function ProgramPage({ params }: { params: Promise<{ slug: 
         description: program.summary,
         url: canonicalUrl,
         inLanguage: "en",
-        learningResourceType: "AI lab programming practical",
+        learningResourceType: `${subject.short} lab programming practical`,
         educationalUse: "study",
         isAccessibleForFree: true,
         about: subject.name,
@@ -80,6 +70,9 @@ export default async function ProgramPage({ params }: { params: Promise<{ slug: 
             { name: "Home", path: "/" },
             { name: "Subjects", path: "/subjects" },
             { name: subject.name, path: `/subjects/${subject.slug}` },
+            ...(algorithm
+              ? [{ name: algorithm.name, path: `/subjects/${subject.slug}/${algorithm.slug}` }]
+              : []),
             { name: program.title, path: `/programs/${program.slug}` },
           ]}
         />
@@ -97,6 +90,7 @@ export default async function ProgramPage({ params }: { params: Promise<{ slug: 
           <nav className="toc-sections" aria-label="On this page">
             <div className="toc-title">ON THIS PAGE</div>
             <a href="#problem">The problem</a>
+            {program.adaptation && <a href="#adaptation">What changes</a>}
             {program.pseudocode && <a href="#pseudocode">Pseudocode</a>}
             <a href="#solution">Code</a>
             <a href="#how-to-solve">How to solve</a>
@@ -121,6 +115,19 @@ export default async function ProgramPage({ params }: { params: Promise<{ slug: 
             <div className="section-kicker">01 / THE EXPERIMENT</div>
             <h2>The problem</h2>
             <p>{program.problem}</p>
+            {askedIn.length > 0 && (
+              <p className="exam-note">
+                Asked in the lab exam:{" "}
+                {askedIn.map((question, index) => (
+                  <span key={question.number}>
+                    {index > 0 && ", "}
+                    <Link href={`/subjects/${subject.slug}/exam-questions#q${question.number}`}>
+                      Q{question.number} {question.title}
+                    </Link>
+                  </span>
+                ))}
+              </p>
+            )}
             <div className="sample-grid">
               <div className="sample-box">
                 <div>
@@ -130,6 +137,22 @@ export default async function ProgramPage({ params }: { params: Promise<{ slug: 
               </div>
             </div>
           </section>
+          {algorithm && program.adaptation && (
+            <section id="adaptation">
+              <div className="section-kicker">APPLYING {algorithm.short.toUpperCase()}</div>
+              <h2>What changes for this application</h2>
+              <p>
+                The ALGORITHM block is the same as on the{" "}
+                <Link href={`/subjects/${subject.slug}/${algorithm.slug}`}>{algorithm.name}</Link>{" "}
+                page, where the pseudocode and formulas are. Only the PROBLEM block changes:
+              </p>
+              <ul className="adapt-list">
+                {program.adaptation.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+            </section>
+          )}
           {program.pseudocode && (
             <section id="pseudocode">
               <div className="section-kicker">02 / THE PLAN</div>

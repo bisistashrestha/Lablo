@@ -3,17 +3,13 @@ import Link from "next/link";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { getSubject, programsFor, subjects } from "@/data/labs";
 import { ExperimentMark } from "@/components/experiment-mark";
+import { examPaperFor, examQuestionsFor } from "@/data/exam-questions";
+import { algorithmsFor } from "@/data/bis-algorithms";
 import { pageMetadata } from "@/lib/seo";
 
 export function generateStaticParams() {
   return subjects.map(({ slug }) => ({ slug }));
 }
-
-const subjectSeoTitles: Record<string, string> = {
-  ai: "Artificial Intelligence Lab Notes & Viva Prep | Lablo",
-  "bio-inspired-systems": "Bio-inspired Systems Lab Guide for Engineering | Lablo",
-  "object-oriented-modelling": "Object-Oriented Modelling Lab Guide for Students | Lablo",
-};
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -21,7 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!subject) notFound();
   return pageMetadata({
     path: `/subjects/${subject.slug}`,
-    title: subjectSeoTitles[subject.slug],
+    title: subject.seoTitle,
     description: `${subject.description} Review available experiments, sample outputs, guided explanations, and viva questions for your engineering practical exam.`,
   });
 }
@@ -31,6 +27,8 @@ export default async function SubjectPage({ params }: { params: Promise<{ slug: 
   const subject = getSubject(slug);
   if (!subject) notFound();
   const items = programsFor(slug);
+  const paper = examPaperFor(slug);
+  const algorithms = algorithmsFor(slug);
   return (
     <main id="main-content" className="inner-page">
       <div className={`inner-hero subject-detail-hero subject-theme-${subject.slug}`}>
@@ -64,6 +62,21 @@ export default async function SubjectPage({ params }: { params: Promise<{ slug: 
         </div>
       ) : (
         <>
+          {paper && (
+            <div className="exam-callout">
+              <div>
+                <div className="section-kicker">{paper.source.toUpperCase()}</div>
+                <h2>{paper.questions.length} real exam questions, answered</h2>
+                <p>See what was asked and which program solves each question.</p>
+              </div>
+              <Link
+                className="button button-dark"
+                href={`/subjects/${subject.slug}/exam-questions`}
+              >
+                Exam questions <span>↗</span>
+              </Link>
+            </div>
+          )}
           <div className="detail-list-heading">
             <div>
               <div className="section-kicker">ENGINEERING EXPERIMENTS</div>
@@ -71,25 +84,64 @@ export default async function SubjectPage({ params }: { params: Promise<{ slug: 
                 Choose your next <span>“aha.”</span>
               </h2>
             </div>
-            <span>{items.length} available now</span>
+            <span>
+              {algorithms.length > 0
+                ? `${algorithms.length} algorithms`
+                : `${items.length} available now`}
+            </span>
           </div>
-          <div className="program-grid">
-            {items.map((program) => (
-              <Link className="program-card" href={`/programs/${program.slug}`} key={program.slug}>
-                <div className="program-card-top">
-                  <span className={`mini-subject subject-theme-${subject.slug}`}>
-                    {subject.short}
-                  </span>
-                  <span className="arrow-circle">↗</span>
-                </div>
-                <h3>{program.title}</h3>
-                <p>{program.summary}</p>
-                <div className="program-card-foot">
-                  <ExperimentMark number={program.number} color={subject.color} />
-                </div>
-              </Link>
-            ))}
-          </div>
+          {algorithms.length > 0 ? (
+            <div className="program-grid">
+              {algorithms.map((algorithm) => (
+                <Link
+                  className="program-card"
+                  href={`/subjects/${subject.slug}/${algorithm.slug}`}
+                  key={algorithm.slug}
+                >
+                  <div className="program-card-top">
+                    <span className={`mini-subject subject-theme-${subject.slug}`}>
+                      {algorithm.short}
+                    </span>
+                    <span className="arrow-circle">↗</span>
+                  </div>
+                  <h3>{algorithm.name}</h3>
+                  <p>{algorithm.summary}</p>
+                  <div className="program-card-foot">
+                    <ExperimentMark number={algorithm.number} color={subject.color} />
+                    <span className="card-count">
+                      {algorithm.applications.length} application
+                      {algorithm.applications.length === 1 ? "" : "s"}
+                    </span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          ) : (
+            <div className="program-grid">
+              {items.map((program) => (
+                <Link
+                  className="program-card"
+                  href={`/programs/${program.slug}`}
+                  key={program.slug}
+                >
+                  <div className="program-card-top">
+                    <span className={`mini-subject subject-theme-${subject.slug}`}>
+                      {subject.short}
+                    </span>
+                    <span className="arrow-circle">↗</span>
+                  </div>
+                  <h3>{program.title}</h3>
+                  <p>{program.summary}</p>
+                  <div className="program-card-foot">
+                    <ExperimentMark number={program.number} color={subject.color} />
+                    {examQuestionsFor(subject.slug, program.slug).length > 0 && (
+                      <span className="exam-badge">ASKED IN EXAM</span>
+                    )}
+                  </div>
+                </Link>
+              ))}
+            </div>
+          )}
         </>
       )}
     </main>

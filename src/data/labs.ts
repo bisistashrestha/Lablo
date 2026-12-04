@@ -1,9 +1,12 @@
 import { aiPrograms } from "./ai-programs";
+import { bisPrograms } from "./bis-programs";
 
 export type Subject = {
   slug: string;
   short: string;
   name: string;
+  /** Full page <title> for the subject page. */
+  seoTitle: string;
   code: string;
   color: string;
   tint: string;
@@ -16,12 +19,18 @@ export type Subject = {
 export type LabProgram = {
   slug: string;
   title: string;
+  /** Short phrase used in the page <title> and meta description. */
+  seoTitle: string;
   subject: string;
+  /** BIS: slug of the parent algorithm page. */
+  algorithm?: string;
   number: string;
   difficulty: "Warm-up" | "Core concept" | "Challenge";
   time: string;
   summary: string;
   problem: string;
+  /** What the PROBLEM block changes for this application. */
+  adaptation?: string[];
   pseudocode?: string;
   language: string;
   code: string;
@@ -39,6 +48,7 @@ export const subjects: Subject[] = [
     slug: "ai",
     short: "AI",
     name: "Artificial Intelligence",
+    seoTitle: "Artificial Intelligence Lab Notes & Viva Prep | Lablo",
     code: "ENGINEERING · AI LAB",
     color: "#f2947c",
     tint: "#fbefeb",
@@ -51,18 +61,19 @@ export const subjects: Subject[] = [
     slug: "bio-inspired-systems",
     short: "BIS",
     name: "Bio-inspired Systems",
+    seoTitle: "Bio-inspired Systems Lab Guide for Engineering | Lablo",
     code: "ENGINEERING · BIS LAB",
     color: "#82b99a",
     tint: "#eaf3ec",
     icon: "❋",
     description: "Borrow nature’s clever strategies to solve problems one generation at a time.",
     focus: "Evolution · Swarms · Adaptation",
-    status: "in-development",
   },
   {
     slug: "object-oriented-modelling",
     short: "OOM",
     name: "Object Oriented Modelling",
+    seoTitle: "Object-Oriented Modelling Lab Guide for Students | Lablo",
     code: "ENGINEERING · OOM LAB",
     color: "#9eafd2",
     tint: "#eef0f7",
@@ -71,9 +82,22 @@ export const subjects: Subject[] = [
     focus: "Classes · Encapsulation · Composition",
     status: "in-development",
   },
+  {
+    slug: "computer-networks",
+    short: "CN",
+    name: "Computer Networks",
+    seoTitle: "Computer Networks Lab Programs & Viva Prep | Lablo",
+    code: "ENGINEERING · CN LAB",
+    color: "#d9a441",
+    tint: "#f8f0dd",
+    icon: "◈",
+    description: "See how data moves between machines, from framing and error checks to routing.",
+    focus: "Protocols · Routing · Error Control",
+    status: "in-development",
+  },
 ];
 
-export const programs: LabProgram[] = aiPrograms;
+export const programs: LabProgram[] = [...aiPrograms, ...bisPrograms];
 
 export const getSubject = (slug: string) => subjects.find((subject) => subject.slug === slug);
 export const getProgram = (slug: string) => programs.find((program) => program.slug === slug);

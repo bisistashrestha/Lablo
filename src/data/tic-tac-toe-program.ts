@@ -3,6 +3,7 @@ import type { LabProgram } from "./labs";
 export const ticTacToeProgram: LabProgram = {
   slug: "tic-tac-toe-game",
   title: "Tic Tac Toe Game Implementation",
+  seoTitle: "Tic Tac Toe Agent Lab Program",
   subject: "ai",
   number: "01",
   difficulty: "Core concept",
@@ -26,7 +27,7 @@ export const ticTacToeProgram: LabProgram = {
   language: "Python",
   code: `WIN_LINES = ((0,1,2),(3,4,5),(6,7,8),(0,3,6),(1,4,7),
              (2,5,8),(0,4,8),(2,4,6))
-PRIORITY = (4,0,2,6,8,1,3,5,7)
+PRIORITY = (4,0,2,6,8,1,3,5,7)  # center, corners, then edges
 
 def has_won(board, mark):
     return any(all(board[i] == mark for i in line) for line in WIN_LINES)
@@ -35,56 +36,66 @@ def winning_moves(board, mark):
     result = []
     for i, cell in enumerate(board):
         if cell == "-":
-            board[i] = mark
+            board[i] = mark               # try the move
             if has_won(board, mark): result.append(i)
-            board[i] = "-"
+            board[i] = "-"                # undo the move
     return result
 
 def choose_move(board, human, agent):
     wins = winning_moves(board, agent)
-    if wins: return wins[0], wins
+    if wins: return wins[0], wins, "to win immediately"
     threats = winning_moves(board, human)
-    if threats: return threats[0], wins
-    return next(i for i in PRIORITY if board[i] == "-"), wins
+    if threats: return threats[0], wins, "to block the human"
+    move = next(i for i in PRIORITY if board[i] == "-")
+    return move, wins, "by cell priority"
+
+def cell(i):
+    return f"({i // 3 + 1},{i % 3 + 1})"
+
+def show(board):
+    for i in range(0, 9, 3): print(" | ".join(board[i:i + 3]))
 
 board = ["O","-","X", "X","-","-", "X","O","O"]
 human, agent = "X", "O"
 human_move = 1  # X plays at row 1, column 2
 board[human_move] = human
-move, wins = choose_move(board, human, agent)
-print("Immediate winning moves:", [(i//3+1, i%3+1) for i in wins])
+print(f"Human {human} moves at {cell(human_move)}.")
+
+move, wins, reason = choose_move(board, human, agent)
+print(f"Immediate winning moves for Agent {agent}: [{', '.join(cell(i) for i in wins)}]")
+print(f"Agent {agent} chooses {cell(move)} {reason}.")
 board[move] = agent
-print("Agent move:", (move//3+1, move%3+1))
-for i in range(0, 9, 3): print(" | ".join(board[i:i+3]))`,
+show(board)
+if has_won(board, agent): print(f"Result: Agent {agent} wins.")
+elif "-" not in board: print("Result: Draw.")
+else: print("Result: Game continues.")`,
   input:
     "Initial state: (O,-,X),(X,-,-),(X,O,O)\nBoard:\nO | - | X\nX | - | -\nX | O | O\nHuman: X\nAgent: O\nNext turn: X",
   output:
-    "Human X moves at (1,2).\nImmediate winning moves for Agent O: [(2,2)]\nAgent O chooses (2,2) to complete the diagonal.\nO | X | X\nX | O | -\nX | O | O\nResult: Agent O wins.",
-  stateTree: `Initial X turn; value = −1 (O's perspective)
-             (O,-,X),(X,-,-),(X,O,O)
-          /             |              \\
- X@(1,2) → 0      X@(2,2) → −1      X@(2,3) → +1
- (O X X /          (O - X /          (O - X /
-  X - - /           X X - /           X - X /
-  X O O)            X O O)            X O O)
-       /     \\
- O@(2,2)   O@(2,3)
-    0          −1
- (O X X /   (O X X /
-  X O - /    X - O /
-  X O O)     X O O)
-    |           |
- X@(2,3)     X@(2,2)
-    0          −1
- Draw       X wins
+    "Human X moves at (1,2).\nImmediate winning moves for Agent O: [(2,2)]\nAgent O chooses (2,2) to win immediately.\nO | X | X\nX | O | -\nX | O | O\nResult: Agent O wins.",
+  stateTree: `Board after Human X plays (1,2); Agent O to move
+                O | X | X
+                X | - | -
+                X | O | O
+              /           \\
+       O@(2,2)             O@(2,3)
+       O | X | X           O | X | X
+       X | O | -           X | - | O
+       X | O | O           X | O | O
+   Diagonal O-O-O       No line completed
+   WIN → chosen         (tested, not chosen)
 
-Leaf values are utilities from Agent O's perspective.`,
+The agent tests each empty cell for an immediate win
+before looking for blocks or using cell priority.`,
   explanation: [
     "Represent the board as nine cells and store the Human and Agent marks separately.",
     "For each empty cell, temporarily place a mark and test the eight rows, columns, and diagonals. Restore the cell after each test.",
     "The agent first takes an immediate win, then blocks an immediate human win, and otherwise follows a fixed center-corner-edge priority.",
   ],
-  complexity: { time: "O(9!) game-tree search", space: "O(9) recursion depth" },
+  complexity: {
+    time: "O(c · L) per move: each of c empty cells is tested against L = 8 lines",
+    space: "O(1): one 9-cell board, changed and restored in place",
+  },
   mistakes: [
     "Leaving a temporarily tested mark on the board before checking the next cell.",
     "Checking fewer than all eight possible winning lines.",

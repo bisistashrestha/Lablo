@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build --webpack && node scripts/apply-csp-hashes.mjs",
+    "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint . --max-warnings=0 && tsc --noEmit",
     "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"scripts/**/*.mjs\" \"tests/**/*.ts\" \"*.config.{mjs,cjs,ts}\" \"*.json\" \"*.md\" \"lighthouserc.cjs\" \".github/**/*.yml\"",

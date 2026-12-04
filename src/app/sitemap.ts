@@ -1,4 +1,6 @@
 import type { MetadataRoute } from "next";
+import { bisAlgorithms } from "@/data/bis-algorithms";
+import { examPapers } from "@/data/exam-questions";
 import { programs, subjects } from "@/data/labs";
 import { SITE_URL } from "@/lib/seo";
 
@@ -9,6 +11,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/subjects",
     "/about",
     ...subjects.map(({ slug }) => `/subjects/${slug}`),
+    ...examPapers.map(({ subject }) => `/subjects/${subject}/exam-questions`),
+    ...bisAlgorithms.map(({ slug }) => `/subjects/bio-inspired-systems/${slug}`),
     ...programs.map(({ slug }) => `/programs/${slug}`),
   ];
 

@@ -1,5 +1,10 @@
 import type { NextConfig } from "next";
 
+// Next.js starts each page with small inline scripts, so script-src must allow
+// same-origin inline code. Development also needs eval, inline styles and the
+// hot-reload websocket.
+const isDev = process.env.NODE_ENV === "development";
+
 const nextConfig: NextConfig = {
   outputFileTracingRoot: process.cwd(),
   trailingSlash: false,
@@ -31,12 +36,12 @@ const nextConfig: NextConfig = {
               "object-src 'none'",
               "frame-ancestors 'none'",
               "form-action 'self'",
-              "script-src 'self'",
-              "style-src 'self'",
-              "style-src-attr 'none'",
+              `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval' https://va.vercel-scripts.com" : ""}`,
+              `style-src 'self'${isDev ? " 'unsafe-inline'" : ""}`,
+              `style-src-attr ${isDev ? "'unsafe-inline'" : "'none'"}`,
               "img-src 'self' data:",
               "font-src 'self'",
-              "connect-src 'self'",
+              `connect-src 'self'${isDev ? " ws: wss:" : ""}`,
               "manifest-src 'self'",
               "worker-src 'self'",
               "upgrade-insecure-requests",

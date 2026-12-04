@@ -27,11 +27,12 @@ const catalogPrograms = programs.map(({ slug, title, summary, subject, number })
   subject,
   number,
 }));
-const catalogSubjects = subjects.map(({ slug, name, short, color }) => ({
+const catalogSubjects = subjects.map(({ slug, name, short, color, status }) => ({
   slug,
   name,
   short,
   color,
+  status,
 }));
 
 function CodeWindow() {
