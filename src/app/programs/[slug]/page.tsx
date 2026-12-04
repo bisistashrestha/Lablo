@@ -7,7 +7,7 @@ import { ExperimentMark } from "@/components/experiment-mark";
 import { JsonLd } from "@/components/json-ld";
 import { examQuestionsFor } from "@/data/exam-questions";
 import { getAlgorithm } from "@/data/bis-algorithms";
-import { pageMetadata, SITE_URL } from "@/lib/seo";
+import { fitTitle, pageMetadata, SITE_URL } from "@/lib/seo";
 
 export function generateStaticParams() {
   return programs.map(({ slug }) => ({ slug }));
@@ -21,7 +21,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const subject = getSubject(program.subject)!;
   return pageMetadata({
     path: `/programs/${program.slug}`,
-    title: `${seoTitle} | ${subject.short} Lab Exam Prep - Lablo`,
+    title: fitTitle([
+      `${seoTitle} | ${subject.short} Lab Exam Prep - Lablo`,
+      `${seoTitle} | ${subject.short} Lab Prep - Lablo`,
+      `${seoTitle} | ${subject.short} Lab - Lablo`,
+      `${seoTitle} - Lablo`,
+    ]),
     description: `Learn ${seoTitle}: review the worked ${language} code, sample input and output, guided explanation, common mistakes, and viva questions for this ${subject.short} lab practical.`,
   });
 }

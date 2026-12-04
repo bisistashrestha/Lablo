@@ -30,6 +30,13 @@ function fitDescription(value: string) {
   return description;
 }
 
+/** Return the first candidate title that fits the 50–60 character SEO range. */
+export function fitTitle(candidates: string[]) {
+  const title = candidates.find((item) => item.length >= 50 && item.length <= 60);
+  if (!title) throw new Error(`No SEO title candidate fits 50–60 characters: ${candidates[0]}`);
+  return title;
+}
+
 export function pageMetadata({
   path,
   title,

@@ -77,6 +77,19 @@ export default async function SubjectPage({ params }: { params: Promise<{ slug: 
               </Link>
             </div>
           )}
+          <div className="exam-banner">
+            <span className="exam-banner-icon" aria-hidden="true">
+              ☾
+            </span>
+            <p>
+              <b>Last-night revision:</b> every{" "}
+              {algorithms.length > 0 ? "formula and " : "complexity and "}viva question in{" "}
+              {subject.short} on one page.
+            </p>
+            <Link href={`/subjects/${subject.slug}/revise`}>
+              Start revising <span aria-hidden="true">↗</span>
+            </Link>
+          </div>
           <div className="detail-list-heading">
             <div>
               <div className="section-kicker">ENGINEERING EXPERIMENTS</div>

@@ -4,7 +4,7 @@ import { Breadcrumbs } from "@/components/breadcrumbs";
 import { ExperimentMark } from "@/components/experiment-mark";
 import { getProgram, getSubject } from "@/data/labs";
 import { algorithmsFor, bisAlgorithms, getAlgorithm } from "@/data/bis-algorithms";
-import { pageMetadata } from "@/lib/seo";
+import { fitTitle, pageMetadata } from "@/lib/seo";
 
 export const dynamicParams = false;
 
@@ -26,7 +26,11 @@ export async function generateMetadata({ params }: Params) {
   const { subject, algorithm } = await load(params);
   return pageMetadata({
     path: `/subjects/${subject.slug}/${algorithm.slug}`,
-    title: `${algorithm.name} Pseudocode, Formulas & Viva | Lablo`,
+    title: fitTitle([
+      `${algorithm.name} Pseudocode, Formulas & Viva | Lablo`,
+      `${algorithm.name} Pseudocode & Formulas | Lablo`,
+      `${algorithm.name}: Pseudocode, Formulas & Viva Questions | Lablo`,
+    ]),
     description: `${algorithm.name} for the ${subject.short} lab: pseudocode with formulas, nature-to-code mapping, parameters, how to adapt it to any application, and viva questions.`,
   });
 }

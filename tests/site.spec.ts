@@ -7,6 +7,8 @@ const routes = [
   "/subjects",
   "/subjects/ai",
   "/subjects/ai/exam-questions",
+  "/subjects/ai/revise",
+  "/subjects/bio-inspired-systems/revise",
   "/subjects/bio-inspired-systems",
   "/subjects/bio-inspired-systems/genetic-algorithm",
   "/subjects/bio-inspired-systems/particle-swarm-optimization",

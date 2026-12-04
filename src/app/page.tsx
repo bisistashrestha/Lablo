@@ -2,7 +2,8 @@ import Link from "next/link";
 import { preload } from "react-dom";
 import { JsonLd } from "@/components/json-ld";
 import { SearchCatalog } from "@/components/search-catalog";
-import { programs, subjects } from "@/data/labs";
+import { examPapers } from "@/data/exam-questions";
+import { getSubject, programs, subjects } from "@/data/labs";
 import { pageMetadata, SITE_NAME, SITE_URL } from "@/lib/seo";
 
 export const metadata = pageMetadata({
@@ -259,6 +260,26 @@ export default function Home() {
             “Why?”
           </p>
         </div>
+        {examPapers.map((paper) => {
+          const subject = getSubject(paper.subject);
+          return subject ? (
+            <div className="exam-banner" key={paper.subject}>
+              <span className="exam-banner-icon" aria-hidden="true">
+                ✳
+              </span>
+              <p>
+                <b>{paper.questions.length} questions</b> from a recent {subject.short} lab exam,
+                answered.
+              </p>
+              <Link href={`/subjects/${subject.slug}/exam-questions`}>
+                See questions <span aria-hidden="true">↗</span>
+              </Link>
+              <Link href={`/subjects/${subject.slug}/revise`}>
+                Revise {subject.short} <span aria-hidden="true">↗</span>
+              </Link>
+            </div>
+          ) : null;
+        })}
         <SearchCatalog programs={catalogPrograms} subjects={catalogSubjects} compact />
       </section>
       <section className="how-section" id="how-it-works">

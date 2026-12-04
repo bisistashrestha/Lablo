@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { getProgram, getSubject } from "@/data/labs";
 import { examPaperFor, examPapers } from "@/data/exam-questions";
-import { pageMetadata } from "@/lib/seo";
+import { fitTitle, pageMetadata } from "@/lib/seo";
 
 export function generateStaticParams() {
   return examPapers.map(({ subject }) => ({ slug: subject }));
@@ -16,7 +16,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!subject || !paper) notFound();
   return pageMetadata({
     path: `/subjects/${subject.slug}/exam-questions`,
-    title: `${subject.name} Lab Exam Questions & Answers | Lablo`,
+    title: fitTitle([
+      `${subject.name} Lab Exam Questions & Answers | Lablo`,
+      `${subject.short} Lab Exam Questions & Answers | Lablo`,
+      `${subject.name} Exam Questions & Answers | Lablo`,
+    ]),
     description: `${paper.questions.length} questions from a recent ${subject.short} lab exam, each with worked answers and a link to the matching program, sample output, and viva questions.`,
   });
 }

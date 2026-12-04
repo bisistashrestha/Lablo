@@ -12,6 +12,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/about",
     ...subjects.map(({ slug }) => `/subjects/${slug}`),
     ...examPapers.map(({ subject }) => `/subjects/${subject}/exam-questions`),
+    "/subjects/ai/revise",
+    "/subjects/bio-inspired-systems/revise",
     ...bisAlgorithms.map(({ slug }) => `/subjects/bio-inspired-systems/${slug}`),
     ...programs.map(({ slug }) => `/programs/${slug}`),
   ];
