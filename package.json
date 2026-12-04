@@ -6,7 +6,13 @@
     "dev": "next dev",
     "build": "next build --webpack && node scripts/apply-csp-hashes.mjs",
     "start": "next start",
-    "lint": "tsc --noEmit"
+    "lint": "eslint . --max-warnings=0 && tsc --noEmit",
+    "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"scripts/**/*.mjs\" \"tests/**/*.ts\" \"*.config.{mjs,cjs,ts}\" \"*.json\" \"*.md\" \"lighthouserc.cjs\" \".github/**/*.yml\"",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \"scripts/**/*.mjs\" \"tests/**/*.ts\" \"*.config.{mjs,cjs,ts}\" \"*.json\" \"*.md\" \"lighthouserc.cjs\" \".github/**/*.yml\"",
+    "check:static": "node scripts/check-static-output.mjs",
+    "check:html": "html-validate --ext .html .next/server/app",
+    "test:e2e": "playwright test",
+    "lighthouse": "lhci autorun --config=./lighthouserc.cjs"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",
@@ -15,10 +21,18 @@
     "react-dom": "^19.2.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@lhci/cli": "^0.16.1",
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/postcss": "^4.1.8",
     "@types/node": "^22.15.29",
     "@types/react": "^19.1.6",
     "@types/react-dom": "^19.1.6",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.0",
+    "html-validate": "^11.25.0",
+    "playwright": "^1.65.2",
+    "prettier": "^3.10.2",
     "tailwindcss": "^4.1.8",
     "typescript": "^5.8.3"
   }

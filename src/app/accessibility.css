@@ -1,0 +1,54 @@
+/* Contrast corrections for small text while preserving the existing palette. */
+.section-kicker,
+.subject-strip .section-kicker,
+.breadcrumb,
+.breadcrumb [aria-current="page"],
+.inner-hero .section-kicker,
+.program-hero .section-kicker {
+  color: #5d665a;
+}
+
+.code-window .line > b {
+  color: #a8b7aa;
+}
+
+.how-intro h2 span,
+.how-intro > p,
+.steps .step-num,
+.steps article > p,
+.about-preview p,
+.inner-hero > p,
+.detail-list-heading > span,
+.program-hero > p,
+.program-toc .toc-title,
+.toc-sections > a,
+.experiment-links > a,
+.program-card > p,
+.program-content section > p,
+.sample-box > div,
+.expected-output-top > span,
+.expected-output-top > i,
+.walkthrough-step > span,
+.complexity-box > div > span,
+.mistakes-box li,
+.viva-list summary > span,
+.next-step > div > p {
+  color: #5d665a;
+}
+
+.expected-output-top > span,
+.expected-output-top > i {
+  color: #5b6359;
+}
+
+.mini-subject.subject-theme-ai {
+  color: #824634;
+}
+
+.mini-subject.subject-theme-bio-inspired-systems {
+  color: #38664b;
+}
+
+.mini-subject.subject-theme-object-oriented-modelling {
+  color: #495c85;
+}

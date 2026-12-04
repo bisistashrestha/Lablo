@@ -15,10 +15,11 @@ function hashSource(value) {
 function decodeEntities(value) {
   return value.replace(/&(#x[\da-f]+|#\d+|quot|amp|lt|gt|apos);/gi, (entity, code) => {
     if (code[0] === "#") {
-      const point = code[1].toLowerCase() === "x" ? parseInt(code.slice(2), 16) : parseInt(code.slice(1), 10);
+      const point =
+        code[1].toLowerCase() === "x" ? parseInt(code.slice(2), 16) : parseInt(code.slice(1), 10);
       return String.fromCodePoint(point);
     }
-    return ({ quot: "\"", amp: "&", lt: "<", gt: ">", apos: "'" })[code.toLowerCase()];
+    return { quot: '"', amp: "&", lt: "<", gt: ">", apos: "'" }[code.toLowerCase()];
   });
 }
 
@@ -49,12 +50,16 @@ async function collectHtml(directory) {
 }
 
 await collectHtml(appDirectory);
-if (scriptHashes.size === 0) throw new Error("No inline Next.js scripts found; refusing to emit an incomplete CSP.");
+if (scriptHashes.size === 0)
+  throw new Error("No inline Next.js scripts found; refusing to emit an incomplete CSP.");
 
 const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
 const globalHeaders = manifest.headers?.find((entry) => entry.source === "/:path*");
-const csp = globalHeaders?.headers?.find((header) => header.key.toLowerCase() === "content-security-policy");
-if (!csp) throw new Error("Global Content-Security-Policy header not found in Next.js routes manifest.");
+const csp = globalHeaders?.headers?.find(
+  (header) => header.key.toLowerCase() === "content-security-policy",
+);
+if (!csp)
+  throw new Error("Global Content-Security-Policy header not found in Next.js routes manifest.");
 
 const sortedScripts = [...scriptHashes].sort().join(" ");
 csp.value = csp.value.replace(/script-src\s+([^;]+)/, `script-src 'self' ${sortedScripts}`);
@@ -64,7 +69,12 @@ if (styleHashes.size) {
 }
 if (styleAttributeHashes.size) {
   const sortedStyleAttributes = [...styleAttributeHashes].sort().join(" ");
-  csp.value = csp.value.replace(/style-src-attr\s+([^;]+)/, `style-src-attr 'unsafe-hashes' ${sortedStyleAttributes}`);
+  csp.value = csp.value.replace(
+    /style-src-attr\s+([^;]+)/,
+    `style-src-attr 'unsafe-hashes' ${sortedStyleAttributes}`,
+  );
 }
 await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
-console.log(`Added ${scriptHashes.size} script, ${styleHashes.size} style, and ${styleAttributeHashes.size} style-attribute hashes to the strict CSP.`);
+console.log(
+  `Added ${scriptHashes.size} script, ${styleHashes.size} style, and ${styleAttributeHashes.size} style-attribute hashes to the strict CSP.`,
+);

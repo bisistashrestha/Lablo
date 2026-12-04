@@ -8,22 +8,22 @@ SEO changes in this phase cover crawlable metadata and structured data for the e
 
 Every published page has a single visible H1. Experiment pages include a problem statement, example input, expected output, pseudocode where supplied, source code, a walkthrough, complexity, common mistakes and viva questions. The current data model does not contain a dedicated aim, apparatus, numbered procedure or results/conclusion field. The worked example and walkthrough serve as partial procedure/results material, but should not be described as a full lab record. No experiment has been identified as a duplicate based on the current titles and summaries.
 
-| Page group | Current coverage | SEO/content gap |
-| --- | --- | --- |
-| Artificial Intelligence subject | Overview and links to 12 experiment pages | Add syllabus alignment only after the applicable syllabus is provided. |
-| Tic-tac-toe agent | Problem, input/output, pseudocode/code, explanation, state tree, mistakes, viva | Add an explicit aim and a concise test/result note when verified against a run. |
-| Vacuum cleaner agent | Problem, input/output, pseudocode/code, explanation, mistakes, viva | Add a state/action table and an explicit test/result note if useful to the lab record. |
-| 8-puzzle DFS | Problem, input/output, pseudocode/code, explanation, state tree, mistakes, viva | State the exact graph-search assumptions (visited-state handling and depth/termination behavior) in the procedure. |
-| 8-puzzle iterative deepening | Problem, input/output, pseudocode/code, explanation, state tree, mistakes, viva | Clarify the depth limit and repeated-work tradeoff in the procedure. |
-| 8-puzzle A* | Problem, input/output, pseudocode/code, explanation, state tree, mistakes, viva | Document the chosen heuristic and its assumptions beside the example. |
-| 4-Queens hill climbing | Problem, input/output, pseudocode/code, explanation, state tree, mistakes, viva | State the evaluation/cost convention and local-minimum behavior in the procedure. |
-| 4-Queens simulated annealing | Problem, input/output, pseudocode/code, explanation, state tree, mistakes, viva | Define the energy convention, temperature schedule and stopping condition beside the example. |
-| Propositional entailment | Problem, input/output, pseudocode/code, explanation, truth tables, mistakes, viva | Add a small worked entailment trace, with the truth-table output convention stated. |
-| First-order unification | Problem, input/output, pseudocode/code, explanation, mistakes, viva | Add a worked substitution trace and document any occurs-check assumptions. |
-| Forward chaining | Problem, input/output, pseudocode/code, explanation, mistakes, viva | Make the rule/fact notation and the exact inferred-goal result explicit in the experiment record. |
-| First-order resolution | Problem, input/output, pseudocode/code, explanation, mistakes, viva | Add a compact clause-conversion trace and clarify variable-renaming assumptions. |
-| Alpha-beta pruning | Problem, input/output, pseudocode/code, explanation, state tree, mistakes, viva | State the leaf-evaluation convention and show why each displayed branch is pruned. |
-| Bio-inspired Systems and Object Oriented Modelling | Subject summaries and “in development” status | No experiments are published yet; avoid indexing placeholder experiment pages. |
+| Page group                                         | Current coverage                                                                  | SEO/content gap                                                                                                    |
+| -------------------------------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Artificial Intelligence subject                    | Overview and links to 12 experiment pages                                         | Add syllabus alignment only after the applicable syllabus is provided.                                             |
+| Tic-tac-toe agent                                  | Problem, input/output, pseudocode/code, explanation, state tree, mistakes, viva   | Add an explicit aim and a concise test/result note when verified against a run.                                    |
+| Vacuum cleaner agent                               | Problem, input/output, pseudocode/code, explanation, mistakes, viva               | Add a state/action table and an explicit test/result note if useful to the lab record.                             |
+| 8-puzzle DFS                                       | Problem, input/output, pseudocode/code, explanation, state tree, mistakes, viva   | State the exact graph-search assumptions (visited-state handling and depth/termination behavior) in the procedure. |
+| 8-puzzle iterative deepening                       | Problem, input/output, pseudocode/code, explanation, state tree, mistakes, viva   | Clarify the depth limit and repeated-work tradeoff in the procedure.                                               |
+| 8-puzzle A*                                        | Problem, input/output, pseudocode/code, explanation, state tree, mistakes, viva   | Document the chosen heuristic and its assumptions beside the example.                                              |
+| 4-Queens hill climbing                             | Problem, input/output, pseudocode/code, explanation, state tree, mistakes, viva   | State the evaluation/cost convention and local-minimum behavior in the procedure.                                  |
+| 4-Queens simulated annealing                       | Problem, input/output, pseudocode/code, explanation, state tree, mistakes, viva   | Define the energy convention, temperature schedule and stopping condition beside the example.                      |
+| Propositional entailment                           | Problem, input/output, pseudocode/code, explanation, truth tables, mistakes, viva | Add a small worked entailment trace, with the truth-table output convention stated.                                |
+| First-order unification                            | Problem, input/output, pseudocode/code, explanation, mistakes, viva               | Add a worked substitution trace and document any occurs-check assumptions.                                         |
+| Forward chaining                                   | Problem, input/output, pseudocode/code, explanation, mistakes, viva               | Make the rule/fact notation and the exact inferred-goal result explicit in the experiment record.                  |
+| First-order resolution                             | Problem, input/output, pseudocode/code, explanation, mistakes, viva               | Add a compact clause-conversion trace and clarify variable-renaming assumptions.                                   |
+| Alpha-beta pruning                                 | Problem, input/output, pseudocode/code, explanation, state tree, mistakes, viva   | State the leaf-evaluation convention and show why each displayed branch is pruned.                                 |
+| Bio-inspired Systems and Object Oriented Modelling | Subject summaries and “in development” status                                     | No experiments are published yet; avoid indexing placeholder experiment pages.                                     |
 
 There is no apparatus field because the current pages describe software practicals and the source content does not specify required hardware or tools beyond the displayed programming language. Add an apparatus/software prerequisites section only when those requirements are confirmed.
 

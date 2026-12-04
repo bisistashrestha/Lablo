@@ -9,5 +9,14 @@ export function CopyCode({ code }: { code: string }) {
     setCopied(true);
     window.setTimeout(() => setCopied(false), 1600);
   }
-  return <button className="copy-code" type="button" onClick={copy} aria-label="Copy code">{copied ? "Copied" : "Copy"}</button>;
+  return (
+    <button
+      className="copy-code"
+      type="button"
+      onClick={copy}
+      aria-label={copied ? "Code copied" : "Copy code"}
+    >
+      {copied ? "Copied" : "Copy"}
+    </button>
+  );
 }

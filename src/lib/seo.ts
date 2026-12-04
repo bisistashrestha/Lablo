@@ -18,7 +18,10 @@ function fitDescription(value: string) {
   }
 
   if (description.length > 160) {
-    description = `${description.slice(0, 157).replace(/\s+\S*$/, "").trim()}…`;
+    description = `${description
+      .slice(0, 157)
+      .replace(/\s+\S*$/, "")
+      .trim()}…`;
   }
 
   if (description.length < 140 || description.length > 160) {
@@ -27,7 +30,15 @@ function fitDescription(value: string) {
   return description;
 }
 
-export function pageMetadata({ path, title, description }: { path: string; title: string; description: string }): Metadata {
+export function pageMetadata({
+  path,
+  title,
+  description,
+}: {
+  path: string;
+  title: string;
+  description: string;
+}): Metadata {
   if (title.length < 50 || title.length > 60) {
     throw new Error(`SEO title must be 50–60 characters; got ${title.length}: ${title}`);
   }
@@ -43,12 +54,14 @@ export function pageMetadata({ path, title, description }: { path: string; title
       title,
       description: finalDescription,
       url: path,
-      images: [{
-        url: "/opengraph-image",
-        width: 1200,
-        height: 630,
-        alt: "Lablo: engineering lab programs, explanations, and viva preparation",
-      }],
+      images: [
+        {
+          url: "/opengraph-image",
+          width: 1200,
+          height: 630,
+          alt: "Lablo: engineering lab programs, explanations, and viva preparation",
+        },
+      ],
     },
     twitter: {
       card: "summary_large_image",

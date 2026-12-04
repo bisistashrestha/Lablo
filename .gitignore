@@ -3,6 +3,9 @@ node_modules
 .vercel
 *.tsbuildinfo
 .env*
+playwright-report/
+test-results/
+.lighthouseci/
 
 .vercel
 docs/

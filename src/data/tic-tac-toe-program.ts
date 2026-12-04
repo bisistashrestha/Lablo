@@ -7,8 +7,10 @@ export const ticTacToeProgram: LabProgram = {
   number: "01",
   difficulty: "Core concept",
   time: "30 min",
-  summary: "Play Tic Tac Toe with a simple rule-based agent that checks wins, blocks, and preferred cells.",
-  problem: "Use the supplied initial board with Human = X and Agent = O. X moves next. After the human move, the agent checks for an immediate win, blocks an immediate human win, then selects a preferred available cell.",
+  summary:
+    "Play Tic Tac Toe with a simple rule-based agent that checks wins, blocks, and preferred cells.",
+  problem:
+    "Use the supplied initial board with Human = X and Agent = O. X moves next. After the human move, the agent checks for an immediate win, blocks an immediate human win, then selects a preferred available cell.",
   pseudocode: `SIMPLE-TTT-AGENT(board, human, agent)
     validate board and player marks
     if board is terminal: report result and stop
@@ -54,8 +56,10 @@ print("Immediate winning moves:", [(i//3+1, i%3+1) for i in wins])
 board[move] = agent
 print("Agent move:", (move//3+1, move%3+1))
 for i in range(0, 9, 3): print(" | ".join(board[i:i+3]))`,
-  input: "Initial state: (O,-,X),(X,-,-),(X,O,O)\nBoard:\nO | - | X\nX | - | -\nX | O | O\nHuman: X\nAgent: O\nNext turn: X",
-  output: "Human X moves at (1,2).\nImmediate winning moves for Agent O: [(2,2)]\nAgent O chooses (2,2) to complete the diagonal.\nO | X | X\nX | O | -\nX | O | O\nResult: Agent O wins.",
+  input:
+    "Initial state: (O,-,X),(X,-,-),(X,O,O)\nBoard:\nO | - | X\nX | - | -\nX | O | O\nHuman: X\nAgent: O\nNext turn: X",
+  output:
+    "Human X moves at (1,2).\nImmediate winning moves for Agent O: [(2,2)]\nAgent O chooses (2,2) to complete the diagonal.\nO | X | X\nX | O | -\nX | O | O\nResult: Agent O wins.",
   stateTree: `Initial X turn; value = −1 (O's perspective)
              (O,-,X),(X,-,-),(X,O,O)
           /             |              \\
@@ -87,11 +91,33 @@ Leaf values are utilities from Agent O's perspective.`,
     "Describing this rule-based one-ply agent as a minimax or optimal-search agent.",
   ],
   viva: [
-    { question: "How does this simple agent choose a move?", answer: "It takes an immediate win if available, otherwise blocks an immediate human win, then uses a fixed cell priority." },
-    { question: "Does the agent use minimax or search a game tree?", answer: "No. It tests only immediate one-move wins and threats, then applies a fixed priority rule." },
-    { question: "How many winning lines are checked on a 3×3 board?", answer: "Eight: three rows, three columns, and two diagonals." },
-    { question: "Why restore a cell after testing it?", answer: "So each candidate move is tested against the same original board state." },
-    { question: "What is a one-ply decision?", answer: "Evaluating candidate moves one move ahead without recursively exploring later turns." },
-    { question: "What happens if no win or threat is found?", answer: "The agent chooses the first available cell in its priority order: center, corners, then edges." },
+    {
+      question: "How does this simple agent choose a move?",
+      answer:
+        "It takes an immediate win if available, otherwise blocks an immediate human win, then uses a fixed cell priority.",
+    },
+    {
+      question: "Does the agent use minimax or search a game tree?",
+      answer:
+        "No. It tests only immediate one-move wins and threats, then applies a fixed priority rule.",
+    },
+    {
+      question: "How many winning lines are checked on a 3×3 board?",
+      answer: "Eight: three rows, three columns, and two diagonals.",
+    },
+    {
+      question: "Why restore a cell after testing it?",
+      answer: "So each candidate move is tested against the same original board state.",
+    },
+    {
+      question: "What is a one-ply decision?",
+      answer:
+        "Evaluating candidate moves one move ahead without recursively exploring later turns.",
+    },
+    {
+      question: "What happens if no win or threat is found?",
+      answer:
+        "The agent chooses the first available cell in its priority order: center, corners, then edges.",
+    },
   ],
 };
