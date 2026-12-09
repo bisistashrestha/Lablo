@@ -9,7 +9,7 @@ export const metadata = pageMetadata({
     "Meet the student behind Lablo, a growing collection of engineering lab programs with worked code, clear explanations, sample output, and viva preparation.",
 });
 
-const contributors: string[] = [];
+const contributors: string[] = ["Amit Paudel"];
 
 export default function AboutPage() {
   return (
