@@ -99,85 +99,108 @@ export const aiPrograms: LabProgram[] = [
     number: "03",
     difficulty: "Challenge",
     time: "30 min",
-    summary: "Search the 8-puzzle state space by following one branch deeply before backtracking.",
+    summary: "Run depth-limited DFS with increasing limits, backtracking through legal 8-puzzle moves until the goal is reached.",
     problem:
-      "Use Depth-First Search to move from the supplied initial 8-puzzle state to the goal state. The blank is represented by 0; only a tile adjacent to the blank may move.",
-    pseudocode: `DFS(start, goal)
-    stack = [start]
-    parent[start] = none
+      "Use recursive depth-limited DFS to solve the supplied 8-puzzle. Start with a depth limit of 1 and increase it up to 30. The blank is represented by 0; only an adjacent tile may move.",
+    pseudocode: `DEPTH-LIMITED-DFS(state, remaining, path, on_path)
+    if state = GOAL: return path
+    if remaining = 0: return FAILURE
 
-    while stack is not empty:
-        state = pop(stack)
-        if state = goal: return reconstruct_path(parent, state)
-        for each legal successor in reverse visit order:
-            if successor has not been visited:
-                record parent and move
-                push successor
-    return failure`,
+    add state to on_path
+    for each legal (action, successor) in Up, Down, Left, Right order:
+        if successor not in on_path:
+            result ← DEPTH-LIMITED-DFS(
+                         successor, remaining - 1,
+                         path + [action], on_path)
+            if result ≠ FAILURE: return result
+    remove state from on_path
+    return FAILURE
+
+SOLVE-DFS()
+    for limit from 1 through 30:
+        result ← DEPTH-LIMITED-DFS(INITIAL, limit, [], empty set)
+        if result ≠ FAILURE: return (result, limit)
+    return FAILURE`,
     language: "Python",
-    code: `${puzzleHelpers}\n\nSTART = (1, 2, 3, 0, 4, 6, 7, 5, 8)\nGOAL = (1, 2, 3, 4, 5, 6, 7, 8, 0)\n\ndef depth_first_search(start, goal):\n    stack = [start]\n    parent = {start: None}\n    move_used = {}\n\n    while stack:\n        state = stack.pop()\n        if state == goal:\n            path = []\n            while parent[state] is not None:\n                path.append(move_used[state])\n                state = parent[state]\n            return list(reversed(path))\n\n        # Reverse the push order so Right is explored first.\n        for move, next_state in reversed(list(neighbors(state))):\n            if next_state not in parent:\n                parent[next_state] = state\n                move_used[next_state] = move\n                stack.append(next_state)\n    return None\n\npath = depth_first_search(START, GOAL)\nprint("Goal reached:", path is not None)\nprint("Moves in the path found:", len(path))\nprint("Final board:")\nshow(GOAL)`,
-    input: "Initial state:\n1 2 3\n0 4 6\n7 5 8\n\nGoal state:\n1 2 3\n4 5 6\n7 8 0",
-    output: "Goal reached: True\nMoves in the path found: 59295\nFinal board:\n1 2 3\n4 5 6\n7 8 _",
+    code: `INITIAL = (1, 2, 3,\n           0, 4, 6,\n           7, 5, 8)\nGOAL = (1, 2, 3,\n        4, 5, 6,\n        7, 8, 0)\n\ndef print_puzzle(state):\n    for i in range(0, 9, 3):\n        print(state[i:i + 3])\n    print()\n\ndef get_moves(state):\n    blank = state.index(0)\n    row, col = divmod(blank, 3)\n    moves = []\n    if row > 0: moves.append(("Up", blank - 3))\n    if row < 2: moves.append(("Down", blank + 3))\n    if col > 0: moves.append(("Left", blank - 1))\n    if col < 2: moves.append(("Right", blank + 1))\n    return moves\n\ndef make_move(state, new_pos):\n    blank = state.index(0)\n    result = list(state)\n    result[blank], result[new_pos] = result[new_pos], result[blank]\n    return tuple(result)\n\ndef dfs(state, depth, path, visited):\n    if state == GOAL: return path\n    if depth == 0: return None\n    visited.add(state)\n    for action, new_pos in get_moves(state):\n        next_state = make_move(state, new_pos)\n        if next_state not in visited:\n            result = dfs(next_state, depth - 1, path + [action], visited)\n            if result is not None: return result\n    visited.remove(state)\n    return None\n\ndef solve_dfs():\n    for limit in range(1, 31):\n        result = dfs(INITIAL, limit, [], set())\n        if result is not None: return result, limit\n    return None, None\n\nprint("INITIAL STATE:")\nprint_puzzle(INITIAL)\nprint("GOAL STATE:")\nprint_puzzle(GOAL)\nprint("----- DFS -----")\nsolution, depth = solve_dfs()\nif solution is not None:\n    print("Solution found!")\n    print("Depth:", depth)\n    print("Number of moves:", len(solution))\n    print("Moves:")\n    print(" -> ".join(solution))\nelse:\n    print("No solution found within the depth limit.")`,
+    input: "Initial state:\n1 2 3\n0 4 6\n7 5 8\n\nGoal state:\n1 2 3\n4 5 6\n7 8 0\n\nDepth limits tried: 1 through 30\nMove order: Up, Down, Left, Right",
+    output: "INITIAL STATE:\n(1, 2, 3)\n(0, 4, 6)\n(7, 5, 8)\n\nGOAL STATE:\n(1, 2, 3)\n(4, 5, 6)\n(7, 8, 0)\n\n----- DFS -----\nSolution found!\nDepth: 3\nNumber of moves: 3\nMoves:\nRight -> Down -> Right",
     explanation: [
       "Encode each board as a tuple so states can be stored in a set or dictionary.",
-      "Generate each legal blank move and use a stack; the most recently pushed state is explored first.",
-      "Record a parent for each discovered state so no state is pushed twice and the path can be rebuilt from the goal. DFS is complete here because the reachable state graph is finite.",
-      "DFS is not optimal. With this move order it returns a 59,295-move path, even though Right, Down, Right solves the puzzle in three moves. Compare this with IDS and A*, which find the 3-move and shortest solutions.",
+      "The recursive function checks for the goal before checking the depth boundary, so a goal reached exactly at the current limit is accepted.",
+      "The visited set is the active recursion path, not a global closed set. Each state is removed during backtracking so it can be explored through another valid path.",
+      "The outer loop reruns DFS with limits 1 through 30. Here the goal is found at limit 3 with Right, Down, Right.",
+      "This is an iterative-deepening form of DFS. With unit move costs, the first solution found at the smallest successful limit is shortest in number of moves.",
     ],
-    complexity: { time: "O(V + E) with visited-state graph search", space: "O(V) states" },
+    complexity: { time: "O(b^d) per depth limit; repeated limits add a small geometric overhead", space: "O(d) recursion, path, and active-path set" },
     mistakes: [
       "Using a queue instead of a stack, which changes the search to BFS.",
-      "Failing to mark discovered states, which allows cycles to repeat forever.",
-      "Expecting DFS to return a shortest solution; it does not guarantee one.",
+      "Using a global visited set across limits, which can prune a state reached later with more depth remaining.",
+      "Forgetting to remove a state from the active-path set after backtracking.",
+      "Reporting failure at limit 30 as proof that no solution exists at any depth.",
     ],
-    stateTree: `Start 1 2 3 / _ 4 6 / 7 5 8  ← popped #1
-├── Right 1 2 3 / 4 _ 6 / 7 5 8  ← popped #2
-│   ├── Right 1 2 3 / 4 6 _ / 7 5 8  ← popped #3
-│   │   ├── Down  1 2 3 / 4 6 8 / 7 5 _  ← popped #4
-│   │   │   └── Left  1 2 3 / 4 6 8 / 7 _ 5  ← popped #5
-│   │   │       ├── Left  1 2 3 / 4 6 8 / _ 7 5  ← popped #6 … keeps diving
-│   │   │       └── Up    1 2 3 / 4 _ 8 / 7 6 5  (waiting on stack)
-│   │   └── Up    1 2 _ / 4 6 3 / 7 5 8  (waiting on stack)
-│   ├── Down  1 2 3 / 4 5 6 / 7 _ 8  (waiting on stack; its Right child is the goal)
-│   └── Up    1 _ 3 / 4 2 6 / 7 5 8  (waiting on stack)
-├── Down  1 2 3 / 7 4 6 / _ 5 8  (waiting on stack)
-└── Up    _ 2 3 / 1 4 6 / 7 5 8  (waiting on stack)
+    stateTree: `Depth limit 1: root and immediate successors; no goal
+Depth limit 2: search restarts; no goal
+Depth limit 3: search restarts and finds the goal
 
-Successors are generated Right, Down, Left, Up and pushed in reverse,
-so Right is popped first. DFS follows that branch and returns a
-59,295-move path, although a 3-move solution exists (Right, Down, Right).`,
+Initial
+1 2 3
+0 4 6
+7 5 8
+├── Up →  0 2 3 / 1 4 6 / 7 5 8
+├── Down → 1 2 3 / 7 4 6 / 0 5 8
+└── Right → 1 2 3 / 4 0 6 / 7 5 8
+    ├── Up    → 1 0 3 / 4 2 6 / 7 5 8
+    ├── Down  → 1 2 3 / 4 5 6 / 7 0 8
+    │   └── Right → 1 2 3 / 4 5 6 / 7 8 0  GOAL
+    ├── Left  → 1 2 3 / 0 4 6 / 7 5 8  (on active path; skip)
+    └── Right → 1 2 3 / 4 6 0 / 7 5 8
+
+Move order is Up, Down, Left, Right. The goal branch is reached
+at depth 3: Right → Down → Right.`,
     viva: [
       {
         question: "What determines the next state expanded by DFS?",
-        answer: "The LIFO rule: the most recently pushed frontier state is popped first.",
+        answer: "The order of legal moves in the recursive call: Up, Down, Left, then Right.",
       },
       {
-        question: "Why mark states when they are discovered?",
-        answer: "It prevents duplicate frontier entries and cycles caused by reversible moves.",
+        question: "Why does this DFS use a visited set?",
+        answer: "It tracks states on the current recursion path and prevents a move from immediately cycling back to an ancestor state.",
       },
       {
-        question: "How does the parent map support solution recovery?",
+        question: "Why remove a state from visited when backtracking?",
+        answer: "The set represents only the active path, so the same state may be explored through another branch.",
+      },
+      {
+        question: "What is the role of the depth limit?",
         answer:
-          "Each state stores its predecessor and move, allowing the path to be traced backward from the goal.",
+          "It stops a recursive branch after the allowed number of moves, preventing unbounded search in that iteration.",
       },
       {
-        question: "Is DFS complete and optimal here?",
+        question: "Why increase the limit after a failed search?",
         answer:
-          "With graph search on this finite state space it is complete, but it is not optimal; the first path found need not be shortest.",
+          "A larger limit allows the search to reach deeper states; the algorithm repeats until it finds the goal or reaches the maximum limit.",
       },
       {
-        question: "How does successor ordering affect DFS?",
+        question: "What path does this input produce?",
+        answer: "Right, Down, Right, reaching the goal at depth 3.",
+      },
+      {
+        question: "Does depth-limited DFS always find the shortest path?",
         answer:
-          "It changes traversal order and therefore can change which valid solution is found first.",
+          "A single depth-limited DFS does not guarantee it, but increasing the limit from shallow to deep finds a minimum-depth solution when actions have equal cost and the search is complete.",
       },
       {
-        question: "What is the frontier data structure?",
-        answer: "A stack, either explicit or represented by the recursion stack.",
+        question: "What do b and d mean in the time complexity?",
+        answer: "b is the maximum branching factor and d is the solution depth reached at the successful limit.",
       },
       {
-        question: "What do V and E denote in O(V + E)?",
-        answer:
-          "The number of reachable states and the number of legal transitions in the explored state graph.",
+        question: "Why is a global visited set unsuitable across repeated limits?",
+        answer: "A state first reached with little remaining depth could be marked visited and then wrongly skipped when later reached with more depth available.",
+      },
+      {
+        question: "What does the solver's failure message mean?",
+        answer: "No solution was found within the tested limits through 30; it does not prove that no solution exists at a greater depth.",
       },
     ],
   },
@@ -192,47 +215,68 @@ so Right is popped first. DFS follows that branch and returns a
     summary:
       "Combine depth-first memory use with the shallow-solution behavior of breadth-first search.",
     problem:
-      "Solve the supplied 8-puzzle with Iterative Deepening Search (IDS). Run depth-limited DFS with limits 0, 1, 2, and so on until the goal is found.",
-    pseudocode: `ITERATIVE-DEEPENING(start, goal)
-    for limit = 0, 1, 2, ...:
-        result = DEPTH-LIMITED-SEARCH(start, goal, limit)
-        if result is not cutoff:
-            return result
+      "Solve the supplied 8-puzzle with Iterative Deepening Search. Run recursive depth-limited DFS with limits 0 through 30, using a path-local visited set to avoid cycles. The blank is 0 and moves are generated Up, Down, Left, Right.",
+    pseudocode: `DEPTH-LIMITED-SEARCH(state, depth, path, visited)
+    if state = GOAL: return path
+    if depth = 0: return FAILURE
+    add state to visited
+    for each legal (action, successor) in Up, Down, Left, Right order:
+        if successor not in visited:
+            append action to path
+            result ← DEPTH-LIMITED-SEARCH(
+                         successor, depth - 1, path, visited)
+            if result ≠ FAILURE: return result
+            remove last action from path
+    remove state from visited
+    return FAILURE
 
-DEPTH-LIMITED-SEARCH(state, goal, remaining)
-    if state = goal: return empty path
-    if remaining = 0: return cutoff
-    for each legal successor:
-        search successor with remaining - 1
-        if a path is found: return move + path
-    return cutoff`,
+ITERATIVE-DEEPENING()
+    for depth from 0 through 30:
+        print current depth limit
+        result ← DEPTH-LIMITED-SEARCH(INITIAL, depth, [], empty set)
+        if result ≠ FAILURE: return result
+    return FAILURE`,
     language: "Python",
-    code: `${puzzleHelpers}\n\nSTART = (1, 2, 3, 0, 4, 6, 7, 5, 8)\nGOAL = (1, 2, 3, 4, 5, 6, 7, 8, 0)\n\ndef depth_limited(state, goal, limit, path_states):\n    if state == goal:\n        return []\n    if limit == 0:\n        return None\n\n    for move, next_state in neighbors(state):\n        if next_state not in path_states:\n            result = depth_limited(next_state, goal, limit - 1, path_states | {next_state})\n            if result is not None:\n                return [move] + result\n    return None\n\ndef iterative_deepening(start, goal, maximum_depth=31):\n    for limit in range(maximum_depth + 1):\n        result = depth_limited(start, goal, limit, {start})\n        if result is not None:\n            return limit, result\n    return None, None\n\ndepth, path = iterative_deepening(START, GOAL)\nprint("Solution depth:", depth)\nprint("Moves:", ", ".join(path))\nprint("Final board:")\nshow(GOAL)`,
+    code: `initial = (1,2,3,\n          0,4,6,\n          7,5,8)\ngoal = (1,2,3,\n        4,5,6,\n        7,8,0)\n\ndef print_puzzle(state):\n    for i in range(0, 9, 3):\n        print(state[i:i+3])\n    print()\n\ndef get_moves(state):\n    blank = state.index(0)\n    row, col = divmod(blank, 3)\n    moves = []\n    if row > 0: moves.append(("Up", blank - 3))\n    if row < 2: moves.append(("Down", blank + 3))\n    if col > 0: moves.append(("Left", blank - 1))\n    if col < 2: moves.append(("Right", blank + 1))\n    return moves\n\ndef make_move(state, new_pos):\n    blank = state.index(0)\n    result = list(state)\n    result[blank], result[new_pos] = result[new_pos], result[blank]\n    return tuple(result)\n\ndef depth_limited_search(state, depth, path, visited):\n    if state == goal: return path\n    if depth == 0: return None\n    visited.add(state)\n    for action, new_pos in get_moves(state):\n        new_state = make_move(state, new_pos)\n        if new_state not in visited:\n            path.append(action)\n            result = depth_limited_search(\n                new_state, depth - 1, path, visited)\n            if result is not None: return result\n            path.pop()\n    visited.remove(state)\n    return None\n\ndef ids():\n    for depth in range(31):\n        print("Searching at depth:", depth)\n        result = depth_limited_search(initial, depth, [], set())\n        if result is not None: return result\n    return None\n\nprint("INITIAL STATE:")\nprint_puzzle(initial)\nprint("GOAL STATE:")\nprint_puzzle(goal)\nprint("----- IDS -----")\nsolution = ids()\nif solution:\n    print("\\nSolution found!")\n    print("Number of moves:", len(solution))\n    print("Moves:")\n    print(" -> ".join(solution))\nelse:\n    print("No solution found.")`,
     input: "Initial state:\n1 2 3\n0 4 6\n7 5 8\n\nGoal state:\n1 2 3\n4 5 6\n7 8 0",
-    output: "Solution depth: 3\nMoves: Right, Down, Right\nFinal board:\n1 2 3\n4 5 6\n7 8 _",
+    output: "INITIAL STATE:\n(1, 2, 3)\n(0, 4, 6)\n(7, 5, 8)\n\nGOAL STATE:\n(1, 2, 3)\n(4, 5, 6)\n(7, 8, 0)\n\n----- IDS -----\nSearching at depth: 0\nSearching at depth: 1\nSearching at depth: 2\nSearching at depth: 3\n\nSolution found!\nNumber of moves: 3\nMoves:\nRight -> Down -> Right",
     explanation: [
       "Depth limit 0 checks only the initial state. Each next iteration permits one additional move.",
-      "A path-state set prevents the depth-limited search from immediately reversing moves and cycling.",
-      "For this example, the first solution is three moves deep. IDS finds a shallow solution without storing the entire breadth-first frontier.",
+      "The visited set is recreated for every limit and tracks only the active recursion path. This prevents cycles without blocking states in later iterations.",
+      "The path list is updated before a recursive call and popped after a failed branch, so it always represents the current route.",
+      "For this input, limits 0, 1, and 2 fail. At limit 3, the search finds Right, Down, Right.",
+      "With equal move costs, increasing limits from shallow to deep returns a minimum-depth solution while using depth-first memory.",
     ],
-    complexity: { time: "O(b^d)", space: "O(d) recursion depth" },
+    complexity: { time: "O(b^d) per limit; repeated shallow iterations add geometric overhead", space: "O(d) recursion, path, and active-path set" },
     mistakes: [
       "Using a global visited set across depth limits, which can block a state from being revisited with more remaining depth.",
-      "Stopping at an arbitrary low maximum depth without reporting that no solution was found.",
-      "Mixing up cutoff (not deep enough yet) with failure (no solution exists).",
+      "Forgetting to pop an action after a failed recursive branch, which corrupts the reported path.",
+      "Forgetting to remove the current state from visited while backtracking.",
+      "Treating failure through depth 30 as proof that the puzzle has no solution at any depth.",
     ],
-    stateTree: `Limit 3 (limits 0, 1 and 2 end in cutoff)
-Start (d0) 1 2 3 / _ 4 6 / 7 5 8
-├── Right (d1) 1 2 3 / 4 _ 6 / 7 5 8
-│   ├── Right (d2) 1 2 3 / 4 6 _ / 7 5 8
-│   │   ├── Down  (d3) 1 2 3 / 4 6 8 / 7 5 _ [cutoff]
-│   │   └── Up    (d3) 1 2 _ / 4 6 3 / 7 5 8 [cutoff]
-│   └── Down  (d2) 1 2 3 / 4 5 6 / 7 _ 8
-│       └── Right (d3) 1 2 3 / 4 5 6 / 7 8 _ [GOAL]
-├── Down  (d1)  not reached: goal found first
-└── Up    (d1)  not reached: goal found first
+    stateTree: `Limits 0, 1, 2: no goal; search restarts at each limit
+Limit 3 (move order: Up, Down, Left, Right)
 
-Moves back to a state already on the current path are skipped.`,
+Initial (depth 0)
+1 2 3
+0 4 6
+7 5 8
+├── Up → 0 2 3 / 1 4 6 / 7 5 8
+│   └── Right → 2 0 3 / 1 4 6 / 7 5 8
+│       ├── Down → 2 4 3 / 1 0 6 / 7 5 8  [limit]
+│       └── Right → 2 3 0 / 1 4 6 / 7 5 8  [limit]
+├── Down → 1 2 3 / 7 4 6 / 0 5 8
+│   └── Right → 1 2 3 / 7 4 6 / 5 0 8
+│       ├── Up → 1 2 3 / 7 0 6 / 5 4 8  [limit]
+│       └── Right → 1 2 3 / 7 4 6 / 5 8 0  [limit]
+└── Right → 1 2 3 / 4 0 6 / 7 5 8
+    ├── Up → 1 0 3 / 4 2 6 / 7 5 8  [explored; no goal]
+    ├── Down → 1 2 3 / 4 5 6 / 7 0 8
+    │   └── Right → 1 2 3 / 4 5 6 / 7 8 0  [GOAL]
+    ├── Left → initial state  [cycle skipped]
+    └── Right → 1 2 3 / 4 6 0 / 7 5 8  [not reached]
+
+Solution found at depth 3: Right → Down → Right.`,
     viva: [
       {
         question: "How does iterative deepening combine DFS and BFS properties?",
@@ -246,12 +290,16 @@ Moves back to a state already on the current path are skipped.`,
       {
         question: "What is a cutoff result?",
         answer:
-          "The current depth bound prevented further exploration; a deeper iteration may continue the path.",
+          "The depth limit prevented the current branch from going deeper; the next iteration restarts with a larger limit.",
       },
       {
         question: "Why must path-cycle checking be local to an iteration path?",
         answer:
           "A global visited set can suppress a state later reached with more remaining depth.",
+      },
+      {
+        question: "What does the path list contain during recursion?",
+        answer: "The move sequence from the initial state to the current state; failed branches remove their last move during backtracking.",
       },
       {
         question: "When is IDS optimal?",
@@ -261,6 +309,14 @@ Moves back to a state already on the current path are skipped.`,
         question: "What is its typical time and space complexity?",
         answer:
           "O(b^d) time and O(d) memory for this recursive version (O(bd) if every sibling is stored), where b is the branching factor and d is the shallowest solution depth.",
+      },
+      {
+        question: "What move sequence is found for the given puzzle?",
+        answer: "Right, Down, Right, found when the limit reaches 3.",
+      },
+      {
+        question: "What does failure after depth 30 establish?",
+        answer: "Only that no solution was found within the tested depth limits; it does not prove global impossibility.",
       },
       {
         question: "When is IDS preferable to BFS?",

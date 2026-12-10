@@ -1,5 +1,6 @@
 import { aiPrograms } from "./ai-programs";
 import { bisPrograms } from "./bis-programs";
+import { cnPrograms } from "./cn-programs";
 
 export type Subject = {
   slug: string;
@@ -22,18 +23,20 @@ export type LabProgram = {
   /** Short phrase used in the page <title> and meta description. */
   seoTitle: string;
   subject: string;
+  part?: "Part 1" | "Part 2";
   /** BIS: slug of the parent algorithm page. */
   algorithm?: string;
   number: string;
   difficulty: "Warm-up" | "Core concept" | "Challenge";
-  time: string;
+  time?: string;
   summary: string;
   problem: string;
   /** What the PROBLEM block changes for this application. */
   adaptation?: string[];
   pseudocode?: string;
   language: string;
-  code: string;
+  code?: string;
+  codeFiles?: { name: string; code: string }[];
   input: string;
   output: string;
   stateTree?: string;
@@ -41,6 +44,8 @@ export type LabProgram = {
   complexity: { time: string; space: string };
   mistakes: string[];
   viva: { question: string; answer: string }[];
+  applications?: string[];
+  manualFigure?: { src: string; alt: string; caption: string; page: number };
 };
 
 export const subjects: Subject[] = [
@@ -91,13 +96,13 @@ export const subjects: Subject[] = [
     color: "#d9a441",
     tint: "#f8f0dd",
     icon: "◈",
-    description: "See how data moves between machines, from framing and error checks to routing.",
+    description:
+      "Practice Packet Tracer networking labs and copyable socket, traffic-shaping, and CRC programs with worked outputs and viva questions.",
     focus: "Protocols · Routing · Error Control",
-    status: "in-development",
   },
 ];
 
-export const programs: LabProgram[] = [...aiPrograms, ...bisPrograms];
+export const programs: LabProgram[] = [...aiPrograms, ...bisPrograms, ...cnPrograms];
 
 export const getSubject = (slug: string) => subjects.find((subject) => subject.slug === slug);
 export const getProgram = (slug: string) => programs.find((program) => program.slug === slug);

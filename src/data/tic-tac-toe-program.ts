@@ -9,45 +9,52 @@ export const ticTacToeProgram: LabProgram = {
   difficulty: "Core concept",
   time: "30 min",
   summary:
-    "Play Tic Tac Toe with a simple rule-based agent that checks wins, blocks, and preferred cells.",
+    "Explore every legal continuation from the supplied board, count X wins, O wins, and draws, and show the simple agent's available replies.",
   problem:
-    "Use the supplied initial board with Human = X and Agent = O. X moves next. After the human move, the agent checks for an immediate win, blocks an immediate human win, then selects a preferred available cell.",
-  pseudocode: `SIMPLE-TTT-AGENT(board, human, agent)
-    validate board and player marks
-    if board is terminal: report result and stop
-    wins ← all legal moves that make agent win immediately
-    if wins is not empty: choose first move in wins
-    else:
-        threats ← all legal moves that let human win immediately
-        if threats is not empty: choose first move in threats
-        else choose first available cell by priority:
-             center, corners, then edges
-    place agent mark and display updated board
-    report every immediate winning move found`,
+    "Use the supplied initial board with Human = X and Agent = O. Recursively enumerate legal moves from the state, alternate turns, stop at wins or a full board, and count the terminal outcomes. At each agent turn, list legal replies and their outcome counts; the agent does not use minimax to select an optimal move.",
+  pseudocode: `COUNT-OUTCOMES(board, player)
+    if X has won: return (1, 0, 0)
+    if O has won: return (0, 1, 0)
+    if board is full: return (0, 0, 1)
+
+    totals ← (0, 0, 0)
+    for each empty cell in row-major order:
+        place player in the cell
+        next ← other mark (X ↔ O)
+        result ← COUNT-OUTCOMES(board, next)
+        add result component-wise to totals
+        restore the cell to empty
+    return totals
+
+EVALUATE-TTT(board, human = X, agent = O)
+    validate board and marks
+    result ← COUNT-OUTCOMES(board, player-to-move)
+    for each legal human move:
+        apply the move to a copied board
+        if game is not over, list each legal agent reply
+        count each reply's subtree with COUNT-OUTCOMES
+    display board, move branches, and outcome totals`,
   language: "Python",
   code: `WIN_LINES = ((0,1,2),(3,4,5),(6,7,8),(0,3,6),(1,4,7),
              (2,5,8),(0,4,8),(2,4,6))
-PRIORITY = (4,0,2,6,8,1,3,5,7)  # center, corners, then edges
 
 def has_won(board, mark):
     return any(all(board[i] == mark for i in line) for line in WIN_LINES)
 
-def winning_moves(board, mark):
-    result = []
+def count_outcomes(board, player):
+    if has_won(board, "X"): return (1, 0, 0)
+    if has_won(board, "O"): return (0, 1, 0)
+    if "-" not in board: return (0, 0, 1)
+
+    totals = [0, 0, 0]  # X wins, O wins, draws
+    next_player = "O" if player == "X" else "X"
     for i, cell in enumerate(board):
         if cell == "-":
-            board[i] = mark               # try the move
-            if has_won(board, mark): result.append(i)
-            board[i] = "-"                # undo the move
-    return result
-
-def choose_move(board, human, agent):
-    wins = winning_moves(board, agent)
-    if wins: return wins[0], wins, "to win immediately"
-    threats = winning_moves(board, human)
-    if threats: return threats[0], wins, "to block the human"
-    move = next(i for i in PRIORITY if board[i] == "-")
-    return move, wins, "by cell priority"
+            board[i] = player
+            result = count_outcomes(board, next_player)
+            totals = [a + b for a, b in zip(totals, result)]
+            board[i] = "-"  # backtrack before testing the next move
+    return tuple(totals)
 
 def cell(i):
     return f"({i // 3 + 1},{i % 3 + 1})"
@@ -57,22 +64,33 @@ def show(board):
 
 board = ["O","-","X", "X","-","-", "X","O","O"]
 human, agent = "X", "O"
-human_move = 1  # X plays at row 1, column 2
-board[human_move] = human
-print(f"Human {human} moves at {cell(human_move)}.")
-
-move, wins, reason = choose_move(board, human, agent)
-print(f"Immediate winning moves for Agent {agent}: [{', '.join(cell(i) for i in wins)}]")
-print(f"Agent {agent} chooses {cell(move)} {reason}.")
-board[move] = agent
+print("Initial board:")
 show(board)
-if has_won(board, agent): print(f"Result: Agent {agent} wins.")
-elif "-" not in board: print("Result: Draw.")
-else: print("Result: Game continues.")`,
+print(f"Human: {human}; Agent: {agent}; next turn: {human}")
+
+x_wins, o_wins, draws = count_outcomes(board[:], human)
+print(f"All legal continuations: X wins={x_wins}, O wins={o_wins}, draws={draws}")
+print("\nPossible first moves and Agent O replies:")
+for x_move, value in enumerate(board):
+    if value != "-": continue
+    after_x = board[:]
+    after_x[x_move] = human
+    print(f"\nIf Human X plays {cell(x_move)}:")
+    if has_won(after_x, human):
+        print("  X wins immediately; Agent O has no move.")
+        continue
+    for o_move, slot in enumerate(after_x):
+        if slot != "-": continue
+        after_o = after_x[:]
+        after_o[o_move] = agent
+        outcomes = count_outcomes(after_o, human)
+        label = "O wins immediately" if has_won(after_o, agent) else "continued game"
+        print(f"  Agent O can play {cell(o_move)} ({label}); "
+              f"remaining outcomes X/O/draw={outcomes}.")`,
   input:
     "Initial state: (O,-,X),(X,-,-),(X,O,O)\nBoard:\nO | - | X\nX | - | -\nX | O | O\nHuman: X\nAgent: O\nNext turn: X",
   output:
-    "Human X moves at (1,2).\nImmediate winning moves for Agent O: [(2,2)]\nAgent O chooses (2,2) to win immediately.\nO | X | X\nX | O | -\nX | O | O\nResult: Agent O wins.",
+    "Initial board:\nO | - | X\nX | - | -\nX | O | O\nHuman: X; Agent: O; next turn: X\nAll legal continuations: X wins=3, O wins=2, draws=0\n\nPossible first moves and Agent O replies:\n\nIf Human X plays (1,2):\n  Agent O can play (2,2) (O wins immediately); remaining outcomes X/O/draw=(0, 1, 0).\n  Agent O can play (2,3) (continued game); remaining outcomes X/O/draw=(1, 0, 0).\n\nIf Human X plays (2,2):\n  X wins immediately; Agent O has no move.\n\nIf Human X plays (2,3):\n  Agent O can play (1,2) (continued game); remaining outcomes X/O/draw=(1, 0, 0).\n  Agent O can play (2,2) (O wins immediately); remaining outcomes X/O/draw=(0, 1, 0).",
   stateTree: `Board after Human X plays (1,2); Agent O to move
                 O | X | X
                 X | - | -
@@ -83,34 +101,35 @@ else: print("Result: Game continues.")`,
        X | O | -           X | - | O
        X | O | O           X | O | O
    Diagonal O-O-O       No line completed
-   WIN → chosen         (tested, not chosen)
+   WIN → terminal       (enumerated)
 
-The agent tests each empty cell for an immediate win
-before looking for blocks or using cell priority.`,
+Each terminal branch contributes to the X-win, O-win, or draw count.
+The nonterminal branch is recursively explored and then backtracked.`,
   explanation: [
-    "Represent the board as nine cells and store the Human and Agent marks separately.",
-    "For each empty cell, temporarily place a mark and test the eight rows, columns, and diagonals. Restore the cell after each test.",
-    "The agent first takes an immediate win, then blocks an immediate human win, and otherwise follows a fixed center-corner-edge priority.",
+    "Represent the board as nine cells and store Human = X and Agent = O explicitly.",
+    "Recursively try each legal move, alternate the player, and stop a branch when X wins, O wins, or the board is full.",
+    "Return a three-value count for X wins, O wins, and draws. Restore each temporary move before exploring the next branch.",
+    "The program enumerates possible agent replies and outcome counts; it does not use minimax or claim an optimal move.",
   ],
   complexity: {
-    time: "O(c · L) per move: each of c empty cells is tested against L = 8 lines",
-    space: "O(1): one 9-cell board, changed and restored in place",
+    time: "O(e!) in the worst case, where e is the number of empty cells, because legal move orders are recursively enumerated",
+    space: "O(e) recursion depth; the board is updated and restored in place",
   },
   mistakes: [
     "Leaving a temporarily tested mark on the board before checking the next cell.",
     "Checking fewer than all eight possible winning lines.",
-    "Describing this rule-based one-ply agent as a minimax or optimal-search agent.",
+    "Counting a branch more than once or continuing after a win has already ended that branch.",
   ],
   viva: [
     {
       question: "How does this simple agent choose a move?",
       answer:
-        "It takes an immediate win if available, otherwise blocks an immediate human win, then uses a fixed cell priority.",
+        "It enumerates the legal replies and counts terminal outcomes recursively; it does not optimize with minimax.",
     },
     {
       question: "Does the agent use minimax or search a game tree?",
       answer:
-        "No. It tests only immediate one-move wins and threats, then applies a fixed priority rule.",
+        "No. It recursively enumerates legal continuations to count outcomes, but does not compare utilities or select an optimal move with minimax.",
     },
     {
       question: "How many winning lines are checked on a 3×3 board?",
@@ -121,14 +140,14 @@ before looking for blocks or using cell priority.`,
       answer: "So each candidate move is tested against the same original board state.",
     },
     {
-      question: "What is a one-ply decision?",
+      question: "What does the recursive function return?",
       answer:
-        "Evaluating candidate moves one move ahead without recursively exploring later turns.",
+        "A tuple containing the number of terminal X wins, O wins, and draws below the current board state.",
     },
     {
-      question: "What happens if no win or threat is found?",
+      question: "Why does the program backtrack after trying a move?",
       answer:
-        "The agent chooses the first available cell in its priority order: center, corners, then edges.",
+        "It restores the board so the next legal move is explored from the same parent state.",
     },
   ],
 };

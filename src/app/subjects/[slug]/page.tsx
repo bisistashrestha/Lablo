@@ -129,6 +129,47 @@ export default async function SubjectPage({ params }: { params: Promise<{ slug: 
                 </Link>
               ))}
             </div>
+          ) : subject.slug === "computer-networks" ? (
+            <div className="program-groups">
+              {(["Part 1", "Part 2"] as const).map((part) => {
+                const partItems = items.filter((program) => program.part === part);
+                return (
+                  <section className="program-group" key={part}>
+                    <div className="program-group-heading">
+                      <div className="section-kicker">{part.toUpperCase()}</div>
+                      <h2>{part === "Part 1" ? "Packet Tracer labs" : "Programming labs"}</h2>
+                      <p>
+                        {part === "Part 1"
+                          ? "Build and verify small networks, services, and routing behavior."
+                          : "Copy the complete source files, run them, and study the sample output."}
+                      </p>
+                    </div>
+                    <div className="program-grid">
+                      {partItems.map((program) => (
+                        <Link
+                          className="program-card"
+                          href={`/programs/${program.slug}`}
+                          key={program.slug}
+                        >
+                          <div className="program-card-top">
+                            <span className={`mini-subject subject-theme-${subject.slug}`}>
+                              {subject.short}
+                            </span>
+                            <span className="arrow-circle">↗</span>
+                          </div>
+                          <h3>{program.title}</h3>
+                          <p>{program.summary}</p>
+                          <div className="program-card-foot">
+                            <ExperimentMark number={program.number} color={subject.color} />
+                            <span className="card-count">{program.viva.length} viva questions</span>
+                          </div>
+                        </Link>
+                      ))}
+                    </div>
+                  </section>
+                );
+              })}
+            </div>
           ) : (
             <div className="program-grid">
               {items.map((program) => (

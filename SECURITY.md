@@ -2,7 +2,7 @@
 
 ## Reporting a vulnerability
 
-Please report security issues privately using [GitHub's private vulnerability reporting](https://github.com/bisistashrestha/Lablo/security/advisories/new). Include the affected page or file, steps to reproduce, and any relevant impact. Avoid posting unpatched vulnerabilities in public issues.
+Please report security issues privately through the repository's private vulnerability reporting feature. Include the affected page or file, steps to reproduce, and any relevant impact. Avoid posting unpatched vulnerabilities in public issues.
 
 This project is a static educational site. It does not provide accounts, store student submissions, or operate a backend API.
 

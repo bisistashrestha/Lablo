@@ -319,13 +319,13 @@ export default function Home() {
         </div>
         <div>
           <div className="section-kicker">A NOTE ABOUT LABLO</div>
-          <h2>Built by Bisista Shrestha.</h2>
+          <h2>Made independently for lab preparation.</h2>
           <p>
-            A student-focused project for making engineering practical prep clearer, calmer, and
-            easier to share.
+            Lablo is an independent study resource and is not affiliated with BMSCE or any
+            institution.
           </p>
           <Link href="/about" className="text-link">
-            Meet the creator & contributors <span>↗</span>
+            About this project <span>↗</span>
           </Link>
         </div>
       </section>
