@@ -25,8 +25,8 @@ DAYS, PERIODS = ["Mon", "Tue", "Wed", "Thu"], 3
 SLOTS = len(DAYS) * PERIODS                      # 12 time slots
 # (section, course, teacher, sessions per week)
 COURSES = [
-    ("A", "AI", "Rao", 3), ("A", "DBMS", "Iyer", 3), ("A", "OS", "Khan", 2), ("A", "CN", "Das", 2),
-    ("B", "AI", "Rao", 3), ("B", "DBMS", "Iyer", 2), ("B", "OS", "Khan", 2), ("B", "CN", "Das", 3),
+    ("A", "AI", "Rao", 3), ("A", "DBMS", "Iyer", 3), ("A", "OS", "Khan", 2), ("A", "SE", "Das", 2),
+    ("B", "AI", "Rao", 3), ("B", "DBMS", "Iyer", 2), ("B", "OS", "Khan", 2), ("B", "SE", "Das", 3),
 ]
 SESSIONS = [(s, c, t) for s, c, t, n in COURSES for _ in range(n)]   # 20 sessions
 
@@ -92,9 +92,9 @@ for gen in range(GENERATIONS + 1):
 print("\\nBest timetable (penalty = %d):" % penalty(best))
 show_timetable(best)`,
     input:
-      "Sections: A, B · Teachers: Rao, Iyer, Khan, Das\nSlots: 4 days × 3 periods = 12\nSessions: AI 3+3, DBMS 3+2, OS 2+2, CN 2+3 (A+B) = 20\nGA: population 30, Pc = 0.9, Pm = 0.05, tournament k = 3, elitism 2, seed 1",
+      "Sections: A, B · Teachers: Rao, Iyer, Khan, Das\nSlots: 4 days × 3 periods = 12\nSessions: AI 3+3, DBMS 3+2, OS 2+2, SE 2+3 (A+B) = 20\nGA: population 30, Pc = 0.9, Pm = 0.05, tournament k = 3, elitism 2, seed 1",
     output:
-      "Generation   0: best penalty = 8\nGeneration  13: best penalty = 0\n\nBest timetable (penalty = 0):\nSection A:  P1           P2           P3         \n  Mon      -           AI(Rao)     DBMS(Iyer)  \n  Tue      OS(Khan)    CN(Das)     DBMS(Iyer)  \n  Wed      OS(Khan)    AI(Rao)     DBMS(Iyer)  \n  Thu      -           AI(Rao)     CN(Das)     \nSection B:  P1           P2           P3         \n  Mon      OS(Khan)    -           CN(Das)     \n  Tue      DBMS(Iyer)  AI(Rao)     CN(Das)     \n  Wed      -           OS(Khan)    AI(Rao)     \n  Thu      DBMS(Iyer)  CN(Das)     AI(Rao)     ",
+      "Generation   0: best penalty = 8\nGeneration  13: best penalty = 0\n\nBest timetable (penalty = 0):\nSection A:  P1           P2           P3\n  Mon      -           AI(Rao)     DBMS(Iyer)\n  Tue      OS(Khan)    SE(Das)     DBMS(Iyer)\n  Wed      OS(Khan)    AI(Rao)     DBMS(Iyer)\n  Thu      -           AI(Rao)     SE(Das)\nSection B:  P1           P2           P3\n  Mon      OS(Khan)    -           SE(Das)\n  Tue      DBMS(Iyer)  AI(Rao)     SE(Das)\n  Wed      -           OS(Khan)    AI(Rao)\n  Thu      DBMS(Iyer)  SE(Das)     AI(Rao)",
     explanation: [
       "Encoding: one gene per session, holding its slot number 0–11. Any list of 20 numbers is a timetable, so crossover and mutation never produce an invalid chromosome.",
       "Fitness: count the violated rules (section clash, teacher clash, same course twice in a day) and use f = 1/(1 + penalty). A perfect timetable has fitness 1.",
@@ -152,8 +152,8 @@ DAYS, PERIODS = ["Mon", "Tue", "Wed", "Thu"], 3
 SLOTS = len(DAYS) * PERIODS                      # 12 time slots
 # (section, course, teacher, sessions per week)
 COURSES = [
-    ("A", "AI", "Rao", 3), ("A", "DBMS", "Iyer", 3), ("A", "OS", "Khan", 2), ("A", "CN", "Das", 2),
-    ("B", "AI", "Rao", 3), ("B", "DBMS", "Iyer", 2), ("B", "OS", "Khan", 2), ("B", "CN", "Das", 3),
+    ("A", "AI", "Rao", 3), ("A", "DBMS", "Iyer", 3), ("A", "OS", "Khan", 2), ("A", "SE", "Das", 2),
+    ("B", "AI", "Rao", 3), ("B", "DBMS", "Iyer", 2), ("B", "OS", "Khan", 2), ("B", "SE", "Das", 3),
 ]
 SESSIONS = [(s, c, t) for s, c, t, n in COURSES for _ in range(n)]   # 20 sessions
 
@@ -224,7 +224,7 @@ show_timetable(decode(gbest))`,
     input:
       "Same timetable as the GA experiment (20 sessions, 12 slots)\nPSO: 30 particles, w = 0.7, c1 = c2 = 1.5, Vmax = 4, seed 1\nDecoding: slot = int(position), position ∈ [0, 12)",
     output:
-      "Iteration   0: gbest penalty = 6\nIteration  25: gbest penalty = 2\nIteration  50: gbest penalty = 1\nIteration  55: gbest penalty = 0\n\nBest timetable (penalty = 0):\nSection A:  P1           P2           P3         \n  Mon      OS(Khan)    DBMS(Iyer)  -           \n  Tue      DBMS(Iyer)  -           AI(Rao)     \n  Wed      AI(Rao)     CN(Das)     OS(Khan)    \n  Thu      CN(Das)     DBMS(Iyer)  AI(Rao)     \nSection B:  P1           P2           P3         \n  Mon      AI(Rao)     CN(Das)     DBMS(Iyer)  \n  Tue      AI(Rao)     -           CN(Das)     \n  Wed      OS(Khan)    AI(Rao)     DBMS(Iyer)  \n  Thu      -           OS(Khan)    CN(Das)     ",
+      "Iteration   0: gbest penalty = 6\nIteration  25: gbest penalty = 2\nIteration  50: gbest penalty = 1\nIteration  55: gbest penalty = 0\n\nBest timetable (penalty = 0):\nSection A:  P1           P2           P3\n  Mon      OS(Khan)    DBMS(Iyer)  -\n  Tue      DBMS(Iyer)  -           AI(Rao)\n  Wed      AI(Rao)     SE(Das)     OS(Khan)\n  Thu      SE(Das)     DBMS(Iyer)  AI(Rao)\nSection B:  P1           P2           P3\n  Mon      AI(Rao)     SE(Das)     DBMS(Iyer)\n  Tue      AI(Rao)     -           SE(Das)\n  Wed      OS(Khan)    AI(Rao)     DBMS(Iyer)\n  Thu      -           OS(Khan)    SE(Das)",
     explanation: [
       "PSO works in continuous space, so the timetable needs a decoding step: each particle has 20 real numbers, and int(value) gives the slot. This is how a discrete problem is fitted into PSO.",
       "Each particle remembers its own best position (pbest). The swarm shares one global best (gbest). The velocity mixes inertia w·v, a pull towards pbest (c1·r1) and a pull towards gbest (c2·r2).",

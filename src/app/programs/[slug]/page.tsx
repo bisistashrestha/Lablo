@@ -1,6 +1,5 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import Image from "next/image";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { getProgram, getSubject, programs, programsFor } from "@/data/labs";
 import { CopyCode } from "@/components/copy-code";
@@ -40,9 +39,6 @@ export default async function ProgramPage({ params }: { params: Promise<{ slug: 
   const askedIn = examQuestionsFor(subject.slug, program.slug);
   const algorithm = program.algorithm ? getAlgorithm(program.algorithm) : undefined;
   const otherExperiments = programsFor(subject.slug).filter((item) => item.slug !== program.slug);
-  const codeFiles =
-    program.codeFiles ??
-    (program.code ? [{ name: `${program.slug.replaceAll("-", "_")}`, code: program.code }] : []);
   const canonicalUrl = `${SITE_URL}/programs/${program.slug}`;
   const learningJsonLd = {
     "@context": "https://schema.org",
@@ -86,13 +82,7 @@ export default async function ProgramPage({ params }: { params: Promise<{ slug: 
           ]}
         />
         <div className="section-kicker">
-          {subject.code}{" "}
-          {program.part && (
-            <>
-              <span>·</span> {program.part.toUpperCase()}
-            </>
-          )}{" "}
-          <span>·</span> EXPERIMENT
+          {subject.code} <span>·</span> EXPERIMENT
         </div>
         <h1>{program.title}</h1>
         <p>{program.summary}</p>
@@ -108,9 +98,7 @@ export default async function ProgramPage({ params }: { params: Promise<{ slug: 
             {program.adaptation && <a href="#adaptation">What changes</a>}
             {program.pseudocode && <a href="#pseudocode">Pseudocode</a>}
             <a href="#solution">Code</a>
-            {program.manualFigure && <a href="#manual-figure">Manual figure</a>}
             <a href="#how-to-solve">How to solve</a>
-            {program.applications && <a href="#applications">Applications</a>}
             <a href="#viva">Viva questions</a>
           </nav>
           <nav className="other-experiments" aria-label={`Other ${subject.short} experiments`}>
@@ -153,21 +141,6 @@ export default async function ProgramPage({ params }: { params: Promise<{ slug: 
                 <pre>{program.input}</pre>
               </div>
             </div>
-            {program.manualFigure && (
-              <figure className="manual-figure" id="manual-figure">
-                <Image
-                  src={program.manualFigure.src}
-                  alt={program.manualFigure.alt}
-                  width={993}
-                  height={1404}
-                  sizes="(max-width: 700px) 100vw, 780px"
-                  style={{ width: "100%", height: "auto" }}
-                />
-                <figcaption>
-                  {program.manualFigure.caption} · CN Lab Manual, page {program.manualFigure.page}
-                </figcaption>
-              </figure>
-            )}
           </section>
           {algorithm && program.adaptation && (
             <section id="adaptation">
@@ -203,24 +176,20 @@ export default async function ProgramPage({ params }: { params: Promise<{ slug: 
               Use the supplied example first. Then change one input and trace the result yourself.
             </p>
             <div className="code-output-grid">
-              <div className="code-file-stack">
-                {codeFiles.map((file) => (
-                  <div className="solution-code" key={file.name}>
-                    <div className="solution-code-top">
-                      <div className="window-dots">
-                        <i />
-                        <i />
-                        <i />
-                      </div>
-                      <span>{file.name}</span>
-                      <ExperimentMark number={program.number} color={subject.color} />
-                      <CopyCode code={file.code} />
-                    </div>
-                    <pre tabIndex={0}>
-                      <code>{file.code}</code>
-                    </pre>
+              <div className="solution-code">
+                <div className="solution-code-top">
+                  <div className="window-dots">
+                    <i />
+                    <i />
+                    <i />
                   </div>
-                ))}
+                  <span>{program.slug.replaceAll("-", "_")}</span>
+                  <ExperimentMark number={program.number} color={subject.color} />
+                  <CopyCode code={program.code ?? ""} />
+                </div>
+                <pre tabIndex={0}>
+                  <code>{program.code}</code>
+                </pre>
               </div>
               <div className="expected-output">
                 <div className="expected-output-top">
@@ -282,17 +251,6 @@ export default async function ProgramPage({ params }: { params: Promise<{ slug: 
               </ul>
             </div>
           </section>
-          {program.applications && (
-            <section id="applications">
-              <div className="section-kicker">TRY THE SAME IDEA OUTSIDE THE LAB</div>
-              <h2>Possible applications</h2>
-              <ul className="application-list">
-                {program.applications.map((application) => (
-                  <li key={application}>{application}</li>
-                ))}
-              </ul>
-            </section>
-          )}
           <section id="viva">
             <div className="section-kicker">
               {program.pseudocode

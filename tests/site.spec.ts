@@ -17,8 +17,6 @@ const routes = [
   "/subjects/bio-inspired-systems/grey-wolf-optimizer",
   "/subjects/bio-inspired-systems/parallel-cellular-algorithm",
   "/subjects/bio-inspired-systems/gene-expression-programming",
-  "/subjects/object-oriented-modelling",
-  "/subjects/computer-networks",
   "/programs/tic-tac-toe-game",
   "/programs/vacuum-cleaner-agent",
   "/programs/eight-puzzle-dfs",
@@ -51,6 +49,17 @@ test("all published routes return one main heading", async ({ request }) => {
     const html = await response.text();
     expect((html.match(/<h1\b/g) ?? []).length, route).toBe(1);
     expect(html, route).toContain('lang="en"');
+  }
+});
+
+test("removed subject and experiment routes return 404", async ({ request }) => {
+  for (const route of [
+    "/subjects/computer-networks",
+    "/subjects/object-oriented-modelling",
+    "/programs/cn-hub-switch-router-basics",
+  ]) {
+    const response = await request.get(route);
+    expect(response.status(), route).toBe(404);
   }
 });
 

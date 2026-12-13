@@ -5,7 +5,7 @@ import type { LabProgram, Subject } from "@/data/labs";
 import { ExperimentMark } from "@/components/experiment-mark";
 
 type CatalogProgram = Pick<LabProgram, "slug" | "title" | "summary" | "subject" | "number">;
-type CatalogSubject = Pick<Subject, "slug" | "name" | "short" | "color" | "status">;
+type CatalogSubject = Pick<Subject, "slug" | "name" | "short" | "color">;
 
 export function SearchCatalog({
   programs,
@@ -106,8 +106,8 @@ export function SearchCatalog({
               return subjectEmpty ? (
                 <div className="empty-state">
                   <span>✳</span>
-                  <h3>{selected.name} is in development.</h3>
-                  <p>Its experiments are on the way. Check back soon.</p>
+                  <h3>No experiments are available for {selected.name} yet.</h3>
+                  <p>Try another subject or search for a different lab.</p>
                   <Link className="text-link" href={`/subjects/${selected.slug}`}>
                     View subject <span>↗</span>
                   </Link>

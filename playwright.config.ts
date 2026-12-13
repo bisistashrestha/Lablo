@@ -7,7 +7,7 @@ export default defineConfig({
   use: {
     baseURL: "http://127.0.0.1:3100",
     trace: "retain-on-failure",
-    launchOptions: process.platform === "win32" ? { channel: "msedge" } : undefined,
+    launchOptions: process.platform === "win32" ? { channel: "chrome" } : undefined,
   },
   projects: [
     {

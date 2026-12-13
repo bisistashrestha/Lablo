@@ -53,14 +53,9 @@ export default function SubjectsPage() {
             >
               <div className="subject-card-top">
                 <span className="subject-icon">{subject.icon}</span>
-                {subject.status ? (
-                  <span className="development-badge">IN DEVELOPMENT</span>
-                ) : (
-                  <span className="subject-index">
-                    {String(index + 1).padStart(2, "0")} /{" "}
-                    {String(subjects.length).padStart(2, "0")}
-                  </span>
-                )}
+                <span className="subject-index">
+                  {String(index + 1).padStart(2, "0")} / {String(subjects.length).padStart(2, "0")}
+                </span>
               </div>
               <div className="subject-code">{subject.code}</div>
               <h2>{subject.name}</h2>
@@ -68,9 +63,7 @@ export default function SubjectsPage() {
               <div className="subject-focus">{subject.focus}</div>
               <div className="subject-card-bottom">
                 <span>
-                  {subject.status
-                    ? "Content is being prepared"
-                    : `${items.length} ${items.length === 1 ? "experiment" : "experiments"} available`}
+                  {`${items.length} ${items.length === 1 ? "experiment" : "experiments"} available`}
                 </span>
                 <span className="arrow-circle">↗</span>
               </div>

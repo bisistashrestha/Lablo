@@ -1,25 +1,6 @@
 import type { LabProgram } from "./labs";
 import { ticTacToeProgram } from "./tic-tac-toe-program";
 
-const puzzleHelpers = `import heapq
-
-def neighbors(state):
-    """Yield legal blank moves in a fixed, repeatable order."""
-    blank = state.index(0)
-    row, col = divmod(blank, 3)
-    moves = (("Right", 0, 1), ("Down", 1, 0), ("Left", 0, -1), ("Up", -1, 0))
-    for name, dr, dc in moves:
-        new_row, new_col = row + dr, col + dc
-        if 0 <= new_row < 3 and 0 <= new_col < 3:
-            other = new_row * 3 + new_col
-            board = list(state)
-            board[blank], board[other] = board[other], board[blank]
-            yield name, tuple(board)
-
-def show(state):
-    for start in (0, 3, 6):
-        print(" ".join("_" if tile == 0 else str(tile) for tile in state[start:start + 3]))`;
-
 export const aiPrograms: LabProgram[] = [
   ticTacToeProgram,
   {
@@ -99,7 +80,8 @@ export const aiPrograms: LabProgram[] = [
     number: "03",
     difficulty: "Challenge",
     time: "30 min",
-    summary: "Run depth-limited DFS with increasing limits, backtracking through legal 8-puzzle moves until the goal is reached.",
+    summary:
+      "Run depth-limited DFS with increasing limits, backtracking through legal 8-puzzle moves until the goal is reached.",
     problem:
       "Use recursive depth-limited DFS to solve the supplied 8-puzzle. Start with a depth limit of 1 and increase it up to 30. The blank is represented by 0; only an adjacent tile may move.",
     pseudocode: `DEPTH-LIMITED-DFS(state, remaining, path, on_path)
@@ -123,8 +105,10 @@ SOLVE-DFS()
     return FAILURE`,
     language: "Python",
     code: `INITIAL = (1, 2, 3,\n           0, 4, 6,\n           7, 5, 8)\nGOAL = (1, 2, 3,\n        4, 5, 6,\n        7, 8, 0)\n\ndef print_puzzle(state):\n    for i in range(0, 9, 3):\n        print(state[i:i + 3])\n    print()\n\ndef get_moves(state):\n    blank = state.index(0)\n    row, col = divmod(blank, 3)\n    moves = []\n    if row > 0: moves.append(("Up", blank - 3))\n    if row < 2: moves.append(("Down", blank + 3))\n    if col > 0: moves.append(("Left", blank - 1))\n    if col < 2: moves.append(("Right", blank + 1))\n    return moves\n\ndef make_move(state, new_pos):\n    blank = state.index(0)\n    result = list(state)\n    result[blank], result[new_pos] = result[new_pos], result[blank]\n    return tuple(result)\n\ndef dfs(state, depth, path, visited):\n    if state == GOAL: return path\n    if depth == 0: return None\n    visited.add(state)\n    for action, new_pos in get_moves(state):\n        next_state = make_move(state, new_pos)\n        if next_state not in visited:\n            result = dfs(next_state, depth - 1, path + [action], visited)\n            if result is not None: return result\n    visited.remove(state)\n    return None\n\ndef solve_dfs():\n    for limit in range(1, 31):\n        result = dfs(INITIAL, limit, [], set())\n        if result is not None: return result, limit\n    return None, None\n\nprint("INITIAL STATE:")\nprint_puzzle(INITIAL)\nprint("GOAL STATE:")\nprint_puzzle(GOAL)\nprint("----- DFS -----")\nsolution, depth = solve_dfs()\nif solution is not None:\n    print("Solution found!")\n    print("Depth:", depth)\n    print("Number of moves:", len(solution))\n    print("Moves:")\n    print(" -> ".join(solution))\nelse:\n    print("No solution found within the depth limit.")`,
-    input: "Initial state:\n1 2 3\n0 4 6\n7 5 8\n\nGoal state:\n1 2 3\n4 5 6\n7 8 0\n\nDepth limits tried: 1 through 30\nMove order: Up, Down, Left, Right",
-    output: "INITIAL STATE:\n(1, 2, 3)\n(0, 4, 6)\n(7, 5, 8)\n\nGOAL STATE:\n(1, 2, 3)\n(4, 5, 6)\n(7, 8, 0)\n\n----- DFS -----\nSolution found!\nDepth: 3\nNumber of moves: 3\nMoves:\nRight -> Down -> Right",
+    input:
+      "Initial state:\n1 2 3\n0 4 6\n7 5 8\n\nGoal state:\n1 2 3\n4 5 6\n7 8 0\n\nDepth limits tried: 1 through 30\nMove order: Up, Down, Left, Right",
+    output:
+      "INITIAL STATE:\n(1, 2, 3)\n(0, 4, 6)\n(7, 5, 8)\n\nGOAL STATE:\n(1, 2, 3)\n(4, 5, 6)\n(7, 8, 0)\n\n----- DFS -----\nSolution found!\nDepth: 3\nNumber of moves: 3\nMoves:\nRight -> Down -> Right",
     explanation: [
       "Encode each board as a tuple so states can be stored in a set or dictionary.",
       "The recursive function checks for the goal before checking the depth boundary, so a goal reached exactly at the current limit is accepted.",
@@ -132,7 +116,10 @@ SOLVE-DFS()
       "The outer loop reruns DFS with limits 1 through 30. Here the goal is found at limit 3 with Right, Down, Right.",
       "This is an iterative-deepening form of DFS. With unit move costs, the first solution found at the smallest successful limit is shortest in number of moves.",
     ],
-    complexity: { time: "O(b^d) per depth limit; repeated limits add a small geometric overhead", space: "O(d) recursion, path, and active-path set" },
+    complexity: {
+      time: "O(b^d) per depth limit; repeated limits add a small geometric overhead",
+      space: "O(d) recursion, path, and active-path set",
+    },
     mistakes: [
       "Using a queue instead of a stack, which changes the search to BFS.",
       "Using a global visited set across limits, which can prune a state reached later with more depth remaining.",
@@ -165,11 +152,13 @@ at depth 3: Right → Down → Right.`,
       },
       {
         question: "Why does this DFS use a visited set?",
-        answer: "It tracks states on the current recursion path and prevents a move from immediately cycling back to an ancestor state.",
+        answer:
+          "It tracks states on the current recursion path and prevents a move from immediately cycling back to an ancestor state.",
       },
       {
         question: "Why remove a state from visited when backtracking?",
-        answer: "The set represents only the active path, so the same state may be explored through another branch.",
+        answer:
+          "The set represents only the active path, so the same state may be explored through another branch.",
       },
       {
         question: "What is the role of the depth limit?",
@@ -192,15 +181,18 @@ at depth 3: Right → Down → Right.`,
       },
       {
         question: "What do b and d mean in the time complexity?",
-        answer: "b is the maximum branching factor and d is the solution depth reached at the successful limit.",
+        answer:
+          "b is the maximum branching factor and d is the solution depth reached at the successful limit.",
       },
       {
         question: "Why is a global visited set unsuitable across repeated limits?",
-        answer: "A state first reached with little remaining depth could be marked visited and then wrongly skipped when later reached with more depth available.",
+        answer:
+          "A state first reached with little remaining depth could be marked visited and then wrongly skipped when later reached with more depth available.",
       },
       {
         question: "What does the solver's failure message mean?",
-        answer: "No solution was found within the tested limits through 30; it does not prove that no solution exists at a greater depth.",
+        answer:
+          "No solution was found within the tested limits through 30; it does not prove that no solution exists at a greater depth.",
       },
     ],
   },
@@ -239,7 +231,8 @@ ITERATIVE-DEEPENING()
     language: "Python",
     code: `initial = (1,2,3,\n          0,4,6,\n          7,5,8)\ngoal = (1,2,3,\n        4,5,6,\n        7,8,0)\n\ndef print_puzzle(state):\n    for i in range(0, 9, 3):\n        print(state[i:i+3])\n    print()\n\ndef get_moves(state):\n    blank = state.index(0)\n    row, col = divmod(blank, 3)\n    moves = []\n    if row > 0: moves.append(("Up", blank - 3))\n    if row < 2: moves.append(("Down", blank + 3))\n    if col > 0: moves.append(("Left", blank - 1))\n    if col < 2: moves.append(("Right", blank + 1))\n    return moves\n\ndef make_move(state, new_pos):\n    blank = state.index(0)\n    result = list(state)\n    result[blank], result[new_pos] = result[new_pos], result[blank]\n    return tuple(result)\n\ndef depth_limited_search(state, depth, path, visited):\n    if state == goal: return path\n    if depth == 0: return None\n    visited.add(state)\n    for action, new_pos in get_moves(state):\n        new_state = make_move(state, new_pos)\n        if new_state not in visited:\n            path.append(action)\n            result = depth_limited_search(\n                new_state, depth - 1, path, visited)\n            if result is not None: return result\n            path.pop()\n    visited.remove(state)\n    return None\n\ndef ids():\n    for depth in range(31):\n        print("Searching at depth:", depth)\n        result = depth_limited_search(initial, depth, [], set())\n        if result is not None: return result\n    return None\n\nprint("INITIAL STATE:")\nprint_puzzle(initial)\nprint("GOAL STATE:")\nprint_puzzle(goal)\nprint("----- IDS -----")\nsolution = ids()\nif solution:\n    print("\\nSolution found!")\n    print("Number of moves:", len(solution))\n    print("Moves:")\n    print(" -> ".join(solution))\nelse:\n    print("No solution found.")`,
     input: "Initial state:\n1 2 3\n0 4 6\n7 5 8\n\nGoal state:\n1 2 3\n4 5 6\n7 8 0",
-    output: "INITIAL STATE:\n(1, 2, 3)\n(0, 4, 6)\n(7, 5, 8)\n\nGOAL STATE:\n(1, 2, 3)\n(4, 5, 6)\n(7, 8, 0)\n\n----- IDS -----\nSearching at depth: 0\nSearching at depth: 1\nSearching at depth: 2\nSearching at depth: 3\n\nSolution found!\nNumber of moves: 3\nMoves:\nRight -> Down -> Right",
+    output:
+      "INITIAL STATE:\n(1, 2, 3)\n(0, 4, 6)\n(7, 5, 8)\n\nGOAL STATE:\n(1, 2, 3)\n(4, 5, 6)\n(7, 8, 0)\n\n----- IDS -----\nSearching at depth: 0\nSearching at depth: 1\nSearching at depth: 2\nSearching at depth: 3\n\nSolution found!\nNumber of moves: 3\nMoves:\nRight -> Down -> Right",
     explanation: [
       "Depth limit 0 checks only the initial state. Each next iteration permits one additional move.",
       "The visited set is recreated for every limit and tracks only the active recursion path. This prevents cycles without blocking states in later iterations.",
@@ -247,7 +240,10 @@ ITERATIVE-DEEPENING()
       "For this input, limits 0, 1, and 2 fail. At limit 3, the search finds Right, Down, Right.",
       "With equal move costs, increasing limits from shallow to deep returns a minimum-depth solution while using depth-first memory.",
     ],
-    complexity: { time: "O(b^d) per limit; repeated shallow iterations add geometric overhead", space: "O(d) recursion, path, and active-path set" },
+    complexity: {
+      time: "O(b^d) per limit; repeated shallow iterations add geometric overhead",
+      space: "O(d) recursion, path, and active-path set",
+    },
     mistakes: [
       "Using a global visited set across depth limits, which can block a state from being revisited with more remaining depth.",
       "Forgetting to pop an action after a failed recursive branch, which corrupts the reported path.",
@@ -299,7 +295,8 @@ Solution found at depth 3: Right → Down → Right.`,
       },
       {
         question: "What does the path list contain during recursion?",
-        answer: "The move sequence from the initial state to the current state; failed branches remove their last move during backtracking.",
+        answer:
+          "The move sequence from the initial state to the current state; failed branches remove their last move during backtracking.",
       },
       {
         question: "When is IDS optimal?",
@@ -316,7 +313,8 @@ Solution found at depth 3: Right → Down → Right.`,
       },
       {
         question: "What does failure after depth 30 establish?",
-        answer: "Only that no solution was found within the tested depth limits; it does not prove global impossibility.",
+        answer:
+          "Only that no solution was found within the tested depth limits; it does not prove global impossibility.",
       },
       {
         question: "When is IDS preferable to BFS?",
@@ -335,7 +333,7 @@ Solution found at depth 3: Right → Down → Right.`,
     time: "35 min",
     summary: "Order the frontier by estimated total path cost f(n) = g(n) + h(n).",
     problem:
-      "Read a start board, a goal board and an optional depth limit. Use A* with f(n) = g(n) + h(n) to find a least-cost sequence of blank moves, and compare two admissible heuristics: h1 = misplaced tiles and h2 = Manhattan distance. If the goal cannot be reached within the depth limit, or is unreachable at any depth, report NOSOLUTION.",
+      "Read a start board, a goal board and an optional depth limit. Use A* with f(n) = g(n) + h(n), where h(n) counts misplaced numbered tiles, to find a least-cost sequence of blank moves. If the goal cannot be reached within the depth limit, or the start and goal are unreachable, report NOSOLUTION.",
     pseudocode: `A-STAR(start, goal, h)
     frontier = priority queue ordered by g + h
     cost[start] = 0
@@ -374,17 +372,6 @@ def neighbors(state):
 def misplaced(state, goal):
     """h1: number of numbered tiles not in their goal position."""
     return sum(tile != 0 and tile != goal[i] for i, tile in enumerate(state))
-
-def manhattan(state, goal):
-    """h2: total grid distance of every numbered tile from its goal position."""
-    where = {tile: divmod(i, 3) for i, tile in enumerate(goal)}
-    total = 0
-    for i, tile in enumerate(state):
-        if tile:
-            r, c = divmod(i, 3)
-            gr, gc = where[tile]
-            total += abs(r - gr) + abs(c - gc)
-    return total
 
 def solvable(start, goal):
     """Same inversion parity means the goal can be reached (3x3 board)."""
@@ -436,23 +423,22 @@ if not solvable(start, goal):
     print("Inversion parity differs: the goal is unreachable from this start.")
     print("NOSOLUTION")
 else:
-    for name, h in (("Misplaced tiles", misplaced), ("Manhattan distance", manhattan)):
-        path, expanded = a_star(start, goal, h, limit)
-        print(f"\\n{name}: h(start) = {h(start, goal)}")
-        if path is None:
-            print(f"Nodes expanded: {expanded}")
-            print("NOSOLUTION")
-        else:
-            print("Moves of the blank:", ", ".join(path) or "none")
-            print("Path cost:", len(path))
-            print("Nodes expanded:", expanded)
+    path, expanded = a_star(start, goal, misplaced, limit)
+    print(f"\\nMisplaced tiles: h(start) = {misplaced(start, goal)}")
+    if path is None:
+        print(f"Nodes expanded: {expanded}")
+        print("NOSOLUTION")
+    else:
+        print("Moves of the blank:", ", ".join(path) or "none")
+        print("Path cost:", len(path))
+        print("Nodes expanded:", expanded)
     if path is not None:
         print("\\nGoal reached:")
         show(goal)`,
     input:
       "Start state: 2 8 3 1 6 4 7 0 5   (0 = blank)\nGoal state:  1 2 3 8 0 4 7 6 5\nDepth limit: none (press Enter)",
     output:
-      "Start state (9 numbers, row by row, 0 = blank): 2 8 3 1 6 4 7 0 5\nGoal state: 1 2 3 8 0 4 7 6 5\nDepth limit (blank for none): \n\nA* evaluation: f(n) = g(n) + h(n)\n\nMisplaced tiles: h(start) = 4\nMoves of the blank: Up, Up, Left, Down, Right\nPath cost: 5\nNodes expanded: 6\n\nManhattan distance: h(start) = 5\nMoves of the blank: Up, Up, Left, Down, Right\nPath cost: 5\nNodes expanded: 5\n\nGoal reached:\n1 2 3\n8 _ 4\n7 6 5",
+      "Start state (9 numbers, row by row, 0 = blank): 2 8 3 1 6 4 7 0 5\nGoal state: 1 2 3 8 0 4 7 6 5\nDepth limit (blank for none):\n\nA* evaluation: f(n) = g(n) + h(n)\n\nMisplaced tiles: h(start) = 4\nMoves of the blank: Up, Up, Left, Down, Right\nPath cost: 5\nNodes expanded: 6\n\nGoal reached:\n1 2 3\n8 _ 4\n7 6 5",
     stateTree: `Start 2 8 3 / 1 6 4 / 7 _ 5  [g=0, h=4, f=4] ← expanded #1
 ├── Right 2 8 3 / 1 6 4 / 7 5 _  [g=1, h=5, f=6]
 ├── Left  2 8 3 / 1 6 4 / _ 7 5  [g=1, h=5, f=6]
@@ -473,8 +459,8 @@ A successor is shown only when it is new or reached more cheaply.
 Ties on f are broken by smaller g.`,
     explanation: [
       "A* stores the best known path cost g(n) and estimates the remaining cost with h(n). It always expands the frontier node with the smallest f(n) = g(n) + h(n).",
-      "h1 counts misplaced numbered tiles. h2 adds up each tile's row and column distance from its goal square. Both never overestimate, so both are admissible and A* returns a shortest path with either.",
-      "Manhattan distance dominates misplaced tiles (h2 ≥ h1 for every board), so it is better informed and usually expands fewer nodes: 5 instead of 6 in the sample run. On harder boards the gap grows quickly.",
+      "The heuristic h(n) counts numbered tiles outside their goal positions; the blank is excluded. The example uses this heuristic to estimate the remaining cost.",
+      "With unit-cost moves and this admissible heuristic, A* returns a shortest path. The search orders states by estimated total cost, f(n) = g(n) + h(n).",
       "With a depth limit, successors deeper than the limit are not generated. If the goal is not reached, the program prints NOSOLUTION.",
       "Before searching, the program compares inversion parity. On a 3 × 3 board, a start and goal with different parity can never be connected, so it prints NOSOLUTION straight away.",
     ],
